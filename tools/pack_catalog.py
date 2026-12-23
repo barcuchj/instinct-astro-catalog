@@ -1,0 +1,579 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Pack curated objects into deterministic, size-limited watch JSON chunks."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+
+PACK_SCHEMA_VERSION = 1
+MAX_CHUNK_BYTES = 8192
+DATA_VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,47}\Z")
+MESSIER_LABELS = tuple(f"M{number:03d}" for number in range(1, 111))
+
+
+class PackValidationError(ValueError):
+    """Raised when source or curation data cannot make a safe deterministic pack."""
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise PackValidationError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def _reject_non_finite_constant(value: str) -> None:
+    raise PackValidationError(f"non-standard JSON number is not allowed: {value}")
+
+
+def read_json(path: Path) -> Any:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise PackValidationError(f"cannot read {path}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise PackValidationError(f"{path}: input is not UTF-8") from exc
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_non_finite_constant,
+        )
+    except json.JSONDecodeError as exc:
+        raise PackValidationError(f"{path}: invalid JSON: {exc}") from exc
+
+
+def _require_object(value: Any, context: str) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise PackValidationError(f"{context}: expected a JSON object")
+    return value
+
+
+def _require_exact_keys(
+    value: dict[str, Any], required: set[str], optional: set[str], context: str
+) -> None:
+    keys = set(value)
+    missing = required - keys
+    extra = keys - required - optional
+    if missing:
+        raise PackValidationError(
+            f"{context}: missing required fields: {', '.join(sorted(missing))}"
+        )
+    if extra:
+        raise PackValidationError(
+            f"{context}: unsupported fields: {', '.join(sorted(extra))}"
+        )
+
+
+def _nonempty_string(value: Any, context: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise PackValidationError(f"{context}: expected a non-empty string")
+    return value.strip()
+
+
+def _finite_number(value: Any, context: str, *, positive: bool = False) -> int | float:
+    if type(value) not in (int, float) or not math.isfinite(value):
+        raise PackValidationError(f"{context}: expected a finite number")
+    if positive and value <= 0:
+        raise PackValidationError(f"{context}: expected a value greater than zero")
+    return value
+
+
+def _encode_json(value: Any) -> bytes:
+    try:
+        text = json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise PackValidationError(f"cannot encode deterministic JSON: {exc}") from exc
+    return (text + "\n").encode("utf-8")
+
+
+def _validate_catalog(
+    catalog: Any,
+) -> tuple[dict[str, dict[str, Any]], dict[str, set[str]], dict[str, Any]]:
+    root = _require_object(catalog, "normalized catalog")
+    _require_exact_keys(
+        root,
+        {"schema_version", "source", "objects", "messier_designations"},
+        set(),
+        "normalized catalog",
+    )
+    if type(root["schema_version"]) is not int or root["schema_version"] != 1:
+        raise PackValidationError("normalized catalog: unsupported schema_version")
+
+    source = _require_object(root["source"], "normalized catalog.source")
+    source_version = _nonempty_string(
+        source.get("version"), "normalized catalog.source.version"
+    )
+    source_summary = {
+        "dataset": _nonempty_string(
+            source.get("dataset"), "normalized catalog.source.dataset"
+        ),
+        "author": _nonempty_string(
+            source.get("author"), "normalized catalog.source.author"
+        ),
+        "version": source_version,
+        "release_url": _nonempty_string(
+            source.get("release_url"), "normalized catalog.source.release_url"
+        ),
+        "license": _nonempty_string(
+            source.get("license"), "normalized catalog.source.license"
+        ),
+    }
+
+    raw_objects = root["objects"]
+    if not isinstance(raw_objects, list) or not raw_objects:
+        raise PackValidationError("normalized catalog.objects: expected a non-empty array")
+    objects_by_id: dict[str, dict[str, Any]] = {}
+    for index, raw_object in enumerate(raw_objects):
+        context = f"normalized catalog.objects[{index}]"
+        record = _require_object(raw_object, context)
+        object_id = _nonempty_string(record.get("id"), f"{context}.id")
+        if object_id in objects_by_id:
+            raise PackValidationError(f"{context}: duplicate object id {object_id}")
+        if "easy_125" not in record or record["easy_125"] is not None:
+            raise PackValidationError(
+                f"{context}.easy_125: normalized source flags must be null"
+            )
+        if "easy_305" not in record or record["easy_305"] is not None:
+            raise PackValidationError(
+                f"{context}.easy_305: normalized source flags must be null"
+            )
+
+        catalog_ids = record.get("catalog_ids")
+        if (
+            not isinstance(catalog_ids, list)
+            or not catalog_ids
+            or any(not isinstance(item, str) or not item.strip() for item in catalog_ids)
+            or len(catalog_ids) != len(set(catalog_ids))
+        ):
+            raise PackValidationError(f"{context}.catalog_ids: expected unique non-empty strings")
+
+        coordinates = _require_object(
+            record.get("coordinates_j2000_deg"), f"{context}.coordinates_j2000_deg"
+        )
+        if set(coordinates) != {"ra", "dec"}:
+            raise PackValidationError(
+                f"{context}.coordinates_j2000_deg: expected only ra and dec"
+            )
+        for coordinate_name in ("ra", "dec"):
+            coordinate = coordinates[coordinate_name]
+            if coordinate is not None:
+                _finite_number(coordinate, f"{context}.coordinates_j2000_deg.{coordinate_name}")
+        if coordinates["ra"] is not None and not 0 <= coordinates["ra"] < 360:
+            raise PackValidationError(
+                f"{context}.coordinates_j2000_deg.ra: expected [0, 360)"
+            )
+        if coordinates["dec"] is not None and not -90 <= coordinates["dec"] <= 90:
+            raise PackValidationError(
+                f"{context}.coordinates_j2000_deg.dec: expected [-90, 90]"
+            )
+        if (coordinates["ra"] is None) != (coordinates["dec"] is None):
+            raise PackValidationError(
+                f"{context}.coordinates_j2000_deg: RA and Dec must both be present or null"
+            )
+
+        angular_size = _require_object(
+            record.get("angular_size_arcmin"), f"{context}.angular_size_arcmin"
+        )
+        if set(angular_size) != {"major", "minor"}:
+            raise PackValidationError(
+                f"{context}.angular_size_arcmin: expected major and minor"
+            )
+        for axis in ("major", "minor"):
+            value = angular_size[axis]
+            if value is not None:
+                _finite_number(value, f"{context}.angular_size_arcmin.{axis}", positive=True)
+        objects_by_id[object_id] = record
+
+    raw_designations = root["messier_designations"]
+    if not isinstance(raw_designations, list):
+        raise PackValidationError("normalized catalog.messier_designations: expected an array")
+    designation_by_label: dict[str, str] = {}
+    aliases_by_object: dict[str, set[str]] = {
+        object_id: set() for object_id in objects_by_id
+    }
+    for index, designation_value in enumerate(raw_designations):
+        context = f"normalized catalog.messier_designations[{index}]"
+        designation = _require_object(designation_value, context)
+        label = _nonempty_string(designation.get("label"), f"{context}.label")
+        object_id = _nonempty_string(designation.get("object_id"), f"{context}.object_id")
+        number = designation.get("number")
+        if label in designation_by_label:
+            raise PackValidationError(f"{context}: duplicate Messier label {label}")
+        if label not in MESSIER_LABELS:
+            raise PackValidationError(f"{context}.label: invalid Messier label {label}")
+        if type(number) is not int or label != f"M{number:03d}":
+            raise PackValidationError(f"{context}.number: does not match the Messier label")
+        if object_id not in objects_by_id:
+            raise PackValidationError(f"{context}.object_id: unknown object {object_id}")
+        designation_by_label[label] = object_id
+        aliases_by_object[object_id].add(label)
+
+    if set(designation_by_label) != set(MESSIER_LABELS):
+        raise PackValidationError(
+            "normalized catalog must contain exactly the M001–M110 designations"
+        )
+    m101_id = designation_by_label["M101"]
+    if designation_by_label["M102"] != m101_id:
+        raise PackValidationError("M102 must remain an alias of M101 in the normalized source")
+    m102_designation = next(
+        item for item in raw_designations if item.get("label") == "M102"
+    )
+    if m102_designation.get("alias_of") != "M101":
+        raise PackValidationError("M102 must declare alias_of M101")
+
+    return objects_by_id, aliases_by_object, source_summary
+
+
+def _normalize_conditions(value: Any) -> dict[str, Any]:
+    conditions = _require_object(value, "curation.conditions")
+    _require_exact_keys(
+        conditions,
+        {"description", "metrics"},
+        set(),
+        "curation.conditions",
+    )
+    description = _nonempty_string(
+        conditions["description"], "curation.conditions.description"
+    )
+    raw_metrics = conditions["metrics"]
+    if not isinstance(raw_metrics, list) or not raw_metrics:
+        raise PackValidationError(
+            "curation.conditions.metrics: expected a non-empty array"
+        )
+
+    metrics: list[dict[str, Any]] = []
+    for index, raw_metric in enumerate(raw_metrics):
+        context = f"curation.conditions.metrics[{index}]"
+        metric = _require_object(raw_metric, context)
+        _require_exact_keys(
+            metric,
+            {"name", "method", "value"},
+            {"unit", "notes"},
+            context,
+        )
+        normalized_metric: dict[str, Any] = {
+            "name": _nonempty_string(metric["name"], f"{context}.name"),
+            "method": _nonempty_string(metric["method"], f"{context}.method"),
+        }
+        metric_value = metric["value"]
+        if isinstance(metric_value, str):
+            normalized_metric["value"] = _nonempty_string(
+                metric_value, f"{context}.value"
+            )
+        else:
+            normalized_metric["value"] = _finite_number(
+                metric_value, f"{context}.value"
+            )
+        for optional_field in ("unit", "notes"):
+            if optional_field in metric:
+                normalized_metric[optional_field] = _nonempty_string(
+                    metric[optional_field], f"{context}.{optional_field}"
+                )
+        metrics.append(normalized_metric)
+
+    metrics.sort(
+        key=lambda item: (
+            item["name"].casefold(),
+            item["method"].casefold(),
+            json.dumps(item["value"], ensure_ascii=False, sort_keys=True),
+            item.get("unit", ""),
+            item.get("notes", ""),
+        )
+    )
+    return {"description": description, "metrics": metrics}
+
+
+def _curated_objects(
+    curation: Any,
+    objects_by_id: dict[str, dict[str, Any]],
+    aliases_by_object: dict[str, set[str]],
+) -> tuple[str, dict[str, Any], list[dict[str, Any]]]:
+    root = _require_object(curation, "curation")
+    _require_exact_keys(
+        root,
+        {"schema_version", "data_version", "conditions", "objects"},
+        set(),
+        "curation",
+    )
+    if type(root["schema_version"]) is not int or root["schema_version"] != 1:
+        raise PackValidationError("curation.schema_version: unsupported version")
+    data_version = _nonempty_string(root["data_version"], "curation.data_version")
+    if not DATA_VERSION_RE.fullmatch(data_version):
+        raise PackValidationError(
+            "curation.data_version: use 1–48 letters, digits, dots, underscores or hyphens; "
+            "the first character must be alphanumeric"
+        )
+    conditions = _normalize_conditions(root["conditions"])
+    entries = root["objects"]
+    if not isinstance(entries, list):
+        raise PackValidationError("curation.objects: expected an array")
+
+    seen_object_ids: set[str] = set()
+    curated: list[dict[str, Any]] = []
+    for index, entry_value in enumerate(entries):
+        context = f"curation.objects[{index}]"
+        entry = _require_object(entry_value, context)
+        _require_exact_keys(
+            entry,
+            {
+                "object_id",
+                "display_label",
+                "type_cs",
+                "subtype_cs",
+                "easy_125",
+                "easy_305",
+            },
+            {"ocular_size_arcmin"},
+            context,
+        )
+        object_id = _nonempty_string(entry["object_id"], f"{context}.object_id")
+        if object_id in seen_object_ids:
+            raise PackValidationError(f"{context}: duplicate curation entry for {object_id}")
+        seen_object_ids.add(object_id)
+        if object_id not in objects_by_id:
+            raise PackValidationError(f"{context}.object_id: unknown normalized object {object_id}")
+
+        display_label = _nonempty_string(
+            entry["display_label"], f"{context}.display_label"
+        )
+        source_record = objects_by_id[object_id]
+        supported_labels = set(source_record["catalog_ids"]) | aliases_by_object[object_id]
+        if display_label not in supported_labels:
+            raise PackValidationError(
+                f"{context}.display_label: {display_label} is not an alias of {object_id}"
+            )
+
+        type_cs = _nonempty_string(entry["type_cs"], f"{context}.type_cs")
+        subtype_value = entry["subtype_cs"]
+        if subtype_value is not None and (
+            not isinstance(subtype_value, str) or not subtype_value.strip()
+        ):
+            raise PackValidationError(
+                f"{context}.subtype_cs: expected a non-empty Czech subtype or null"
+            )
+        subtype_cs = subtype_value.strip() if isinstance(subtype_value, str) else None
+
+        easy_125 = entry["easy_125"]
+        easy_305 = entry["easy_305"]
+        if type(easy_125) is not bool:
+            raise PackValidationError(
+                f"{context}.easy_125: expected true or false; unknown/missing is not allowed"
+            )
+        if type(easy_305) is not bool:
+            raise PackValidationError(
+                f"{context}.easy_305: expected true or false; unknown/missing is not allowed"
+            )
+
+        raw_size = entry.get("ocular_size_arcmin")
+        if raw_size is None:
+            source_size = source_record["angular_size_arcmin"]
+            ocular_size = {
+                "major": source_size["major"],
+                "minor": source_size["minor"],
+            }
+        else:
+            size = _require_object(raw_size, f"{context}.ocular_size_arcmin")
+            if set(size) != {"major", "minor"}:
+                raise PackValidationError(
+                    f"{context}.ocular_size_arcmin: expected major and minor"
+                )
+            ocular_size = {}
+            for axis in ("major", "minor"):
+                axis_value = size[axis]
+                ocular_size[axis] = (
+                    None
+                    if axis_value is None
+                    else _finite_number(
+                        axis_value,
+                        f"{context}.ocular_size_arcmin.{axis}",
+                        positive=True,
+                    )
+                )
+            if all(value is None for value in ocular_size.values()):
+                raise PackValidationError(
+                    f"{context}.ocular_size_arcmin: provide at least one known axis"
+                )
+
+        if not (easy_125 or easy_305):
+            continue
+        coordinates = source_record["coordinates_j2000_deg"]
+        if coordinates["ra"] is None or coordinates["dec"] is None:
+            raise PackValidationError(
+                f"{context}: an easy object must have both J2000 coordinates"
+            )
+
+        catalog_ids = sorted(supported_labels)
+        curated.append(
+            {
+                "id": object_id,
+                "display_label": display_label,
+                "catalog_ids": catalog_ids,
+                "type_cs": type_cs,
+                "subtype_cs": subtype_cs,
+                "coordinates_j2000_deg": {
+                    "ra": coordinates["ra"],
+                    "dec": coordinates["dec"],
+                },
+                "angular_size_arcmin": ocular_size,
+                "easy_125": easy_125,
+                "easy_305": easy_305,
+            }
+        )
+
+    if not curated:
+        raise PackValidationError("curation has no objects marked easy for either telescope")
+    curated.sort(key=lambda item: (item["display_label"].casefold(), item["id"]))
+    return data_version, conditions, curated
+
+
+def _chunk_bytes(data_version: str, chunk_index: int, objects: list[dict[str, Any]]) -> bytes:
+    return _encode_json(
+        {
+            "schema_version": PACK_SCHEMA_VERSION,
+            "data_version": data_version,
+            "chunk_index": chunk_index,
+            "objects": objects,
+        }
+    )
+
+
+def _chunk_name(data_version: str, chunk_index: int) -> str:
+    return f"catalog-{data_version}-{chunk_index:03d}.json"
+
+
+def build_pack(
+    normalized_catalog: Any,
+    curation: Any,
+    *,
+    max_chunk_bytes: int = MAX_CHUNK_BYTES,
+) -> dict[str, Any]:
+    """Build chunks and manifest entirely in memory, enforcing full chunk size."""
+
+    if type(max_chunk_bytes) is not int or max_chunk_bytes <= 0:
+        raise PackValidationError("max_chunk_bytes must be a positive integer")
+    objects_by_id, aliases_by_object, upstream = _validate_catalog(normalized_catalog)
+    data_version, conditions, curated = _curated_objects(
+        curation, objects_by_id, aliases_by_object
+    )
+
+    chunk_records: list[list[dict[str, Any]]] = []
+    current: list[dict[str, Any]] = []
+    for record in curated:
+        candidate = current + [record]
+        candidate_index = len(chunk_records) + 1
+        candidate_bytes = _chunk_bytes(data_version, candidate_index, candidate)
+        if len(candidate_bytes) <= max_chunk_bytes:
+            current = candidate
+            continue
+
+        if not current:
+            raise PackValidationError(
+                f"{record['id']}: one serialized record needs {len(candidate_bytes)} bytes, "
+                f"over the {max_chunk_bytes}-byte chunk limit"
+            )
+
+        chunk_records.append(current)
+        current = [record]
+        single_index = len(chunk_records) + 1
+        single_bytes = _chunk_bytes(data_version, single_index, current)
+        if len(single_bytes) > max_chunk_bytes:
+            raise PackValidationError(
+                f"{record['id']}: one serialized record needs {len(single_bytes)} bytes, "
+                f"over the {max_chunk_bytes}-byte chunk limit"
+            )
+
+    if current:
+        chunk_records.append(current)
+
+    chunk_artifacts: list[dict[str, Any]] = []
+    for index, records in enumerate(chunk_records, start=1):
+        content = _chunk_bytes(data_version, index, records)
+        if len(content) > max_chunk_bytes:
+            raise PackValidationError(
+                f"internal size check failed for chunk {index}: {len(content)} bytes"
+            )
+        chunk_artifacts.append(
+            {
+                "name": _chunk_name(data_version, index),
+                "content": content,
+                "byte_length": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(),
+                "object_count": len(records),
+            }
+        )
+
+    manifest = {
+        "schema_version": PACK_SCHEMA_VERSION,
+        "data_version": data_version,
+        "upstream": upstream,
+        "conditions": conditions,
+        "chunk_limit_bytes": max_chunk_bytes,
+        "object_count": len(curated),
+        "chunks": [
+            {
+                "name": chunk["name"],
+                "byte_length": chunk["byte_length"],
+                "sha256": chunk["sha256"],
+                "object_count": chunk["object_count"],
+            }
+            for chunk in chunk_artifacts
+        ],
+    }
+    manifest_bytes = _encode_json(manifest)
+    return {
+        "manifest_name": f"manifest-{data_version}.json",
+        "manifest": manifest,
+        "manifest_bytes": manifest_bytes,
+        "chunks": chunk_artifacts,
+    }
+
+
+def write_pack(pack: dict[str, Any], output_dir: Path) -> None:
+    """Write all built artifacts, placing the manifest last."""
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for chunk in pack["chunks"]:
+        (output_dir / chunk["name"]).write_bytes(chunk["content"])
+    (output_dir / pack["manifest_name"]).write_bytes(pack["manifest_bytes"])
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", type=Path, required=True, help="normalized importer JSON")
+    parser.add_argument("--curation", type=Path, required=True, help="curation JSON")
+    parser.add_argument("--output-dir", type=Path, required=True, help="directory for chunks and manifest")
+    args = parser.parse_args(argv)
+
+    try:
+        pack = build_pack(read_json(args.catalog), read_json(args.curation))
+        write_pack(pack, args.output_dir)
+    except (PackValidationError, OSError) as exc:
+        print(f"pack_catalog: {exc}", file=sys.stderr)
+        return 2
+    print(
+        f"Wrote {len(pack['chunks'])} chunks and {pack['manifest_name']} "
+        f"for {pack['manifest']['object_count']} curated objects."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

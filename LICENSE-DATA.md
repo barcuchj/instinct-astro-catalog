@@ -11,4 +11,4 @@ Při každém vydání uveď:
 - že data byla vybrána, normalizována a doplněna českým typem/podtypem a příznaky snadnosti;
 - že projekt OpenNGC ani Garmin/Sky-Watcher aplikaci neschvalují.
 
-Tento soubor se vztahuje na datové výstupy odvozené od OpenNGC. Licence samostatných build skriptů bude určena přímo v jejich souborech, až budou přidány.
+Tento soubor se vztahuje na datové výstupy odvozené od OpenNGC. Importní a packovací kód je samostatně licencován pod MIT podle root souboru [LICENSE](LICENSE) a SPDX hlaviček; MIT se na OpenNGC-derived data nevztahuje.
