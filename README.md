@@ -15,7 +15,7 @@ Aplikace lokálně dopočítá výšku pro aktuální čas a GPS pozorovatele a 
 
 Zdrojová databáze je OpenNGC, připnutá verze `v20260501`. Je dostupná pod CC BY-SA 4.0; odvozená katalogová data musí zachovat atribuci a share-alike podmínky. Podrobnosti jsou v [SOURCES.md](SOURCES.md), [LICENSE-DATA.md](LICENSE-DATA.md) a [popisu importu](CATALOG_IMPORT.md). Vlastní importní/packovací kód je pod licencí MIT v [LICENSE](LICENSE).
 
-Verzovaný balíček `2026-12-23.1` obsahuje 61 objektů ve třech UTF-8 JSON blocích do 8 192 bajtů a manifestu se SHA-256. Po sloučení do `main` jsou soubory dostupné přes veřejné GitHub raw URL; samostatný server ani účet hostingu nejsou potřeba. Surové stažené zdrojové soubory se necommitují.
+Verzovaný balíček `2026-12-23.1` obsahuje 61 objektů ve třech UTF-8 JSON blocích do 8 192 bajtů a manifestu se SHA-256. `data/latest.json` ukazuje na aktuální verzovaný manifest, takže hodinky mohou při spuštění zjistit novou verzi. Po sloučení do `main` jsou soubory dostupné přes veřejné GitHub raw URL; samostatný server ani účet hostingu nejsou potřeba. Surové stažené zdrojové soubory se necommitují.
 
 ## Stav
 

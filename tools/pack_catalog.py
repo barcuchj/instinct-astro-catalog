@@ -631,16 +631,45 @@ def write_pack(pack: dict[str, Any], output_dir: Path) -> None:
     (output_dir / pack["manifest_name"]).write_bytes(pack["manifest_bytes"])
 
 
+def write_latest_index(
+    pack: dict[str, Any], output_dir: Path, index_path: Path
+) -> None:
+    """Write a stable pointer to the versioned manifest after the release pack."""
+
+    try:
+        manifest_path = (output_dir / pack["manifest_name"]).resolve()
+        relative_manifest = manifest_path.relative_to(index_path.parent.resolve()).as_posix()
+    except ValueError as exc:
+        raise PackValidationError(
+            "latest index must be in the same directory tree as the versioned release"
+        ) from exc
+
+    index = {
+        "schema_version": 1,
+        "data_version": pack["manifest"]["data_version"],
+        "manifest": relative_manifest,
+    }
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    index_path.write_bytes(_encode_json(index))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, required=True, help="normalized importer JSON")
     parser.add_argument("--curation", type=Path, required=True, help="curation JSON")
     parser.add_argument("--output-dir", type=Path, required=True, help="directory for chunks and manifest")
+    parser.add_argument(
+        "--latest-index",
+        type=Path,
+        help="optional stable index path, for example data/latest.json",
+    )
     args = parser.parse_args(argv)
 
     try:
         pack = build_pack(read_json(args.catalog), read_json(args.curation))
         write_pack(pack, args.output_dir)
+        if args.latest_index is not None:
+            write_latest_index(pack, args.output_dir, args.latest_index)
     except (PackValidationError, OSError) as exc:
         print(f"pack_catalog: {exc}", file=sys.stderr)
         return 2

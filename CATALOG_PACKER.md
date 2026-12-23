@@ -4,9 +4,9 @@ Nástroj tools/pack_catalog.py sestavuje deterministický balíček pro hodinky 
 
 ## Spuštění
 
-    python3 tools/pack_catalog.py --catalog /path/to/normalized.json --curation /path/to/curation.json --output-dir /tmp/instinct-astro-pack
+    python3 tools/pack_catalog.py --catalog /path/to/normalized.json --curation /path/to/curation.json --output-dir data/release/2026-12-23.1 --latest-index data/latest.json
 
-Packer nejdřív načte a ověří oba vstupy, sestaví všechny chunky v paměti a až pak zapíše chunky a manifest. Nevytváří source katalog ani curation soubor. Při chybějících příznacích, neznámém objektu/označení, chybějících podmínkách, neplatném JSON nebo objektu přes limit skončí chybou.
+Packer nejdřív načte a ověří oba vstupy, sestaví všechny chunky v paměti a až pak zapíše chunky a manifest. Volitelný `--latest-index` po dokončení release zapíše stabilní ukazatel na verzovaný manifest; při každém vydání je potřeba aktualizovat stejný soubor. Nevytváří source katalog ani curation soubor. Při chybějících příznacích, neznámém objektu/označení, chybějících podmínkách, neplatném JSON nebo objektu přes limit skončí chybou.
 
 ## Curation JSON v1
 
@@ -40,6 +40,8 @@ Každý chunk je kompaktní UTF-8 JSON s koncovým newline a obsahuje schema_ver
 Limit 8192 bajtů se měří nad kompletními serializovanými bajty chunku včetně obálky, delimitérů a newline. Pokud jediný záznam limit překročí, packer jej odmítne a uvede jeho id i požadovaný počet bajtů.
 
 Manifest má schema_version, data_version, upstream dataset/autora/verzi/odkaz/licenci, conditions metadata, chunk_limit_bytes, object_count a pro každý chunk název, byte_length, SHA-256 a počet objektů. Názvy manifestu a chunků vycházejí z data_version a pořadového indexu. Záznamy a metriky se řadí deterministicky; výstup neobsahuje čas generování.
+
+Stabilní `data/latest.json` obsahuje `schema_version`, `data_version` a relativní cestu `manifest` k verzovanému manifestu. Klient nejdřív načte tento malý ukazatel a pak manifest pro aktuální release.
 
 ## Syntetické testy
 

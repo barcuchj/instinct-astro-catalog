@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from typing import Any
 
 from tests.fixtures_openngc import complete_synthetic_rows
@@ -66,6 +68,29 @@ def curation_document(entries: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 class CatalogPackerTests(unittest.TestCase):
+    def test_latest_index_points_to_the_versioned_manifest(self) -> None:
+        catalog = synthetic_catalog()
+        pack = pack_catalog.build_pack(
+            catalog,
+            curation_document([curation_entry(catalog, "M001")]),
+        )
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            data_dir = Path(temporary_directory) / "data"
+            release_dir = data_dir / "release" / "synthetic-1.0"
+            index_path = data_dir / "latest.json"
+            pack_catalog.write_pack(pack, release_dir)
+            pack_catalog.write_latest_index(pack, release_dir, index_path)
+
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            self.assertEqual(index["schema_version"], 1)
+            self.assertEqual(index["data_version"], "synthetic-1.0")
+            self.assertEqual(
+                index["manifest"],
+                "release/synthetic-1.0/manifest-synthetic-1.0.json",
+            )
+            self.assertTrue((data_dir / index["manifest"]).is_file())
+
     def test_selects_easy_objects_and_preserves_messier_aliases(self) -> None:
         catalog = synthetic_catalog()
         selected = [
