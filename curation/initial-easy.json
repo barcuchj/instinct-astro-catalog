@@ -1,0 +1,407 @@
+{
+  "conditions": {
+    "description": "Snadná detekce a identifikace; bez požadavku na detail. Okamžitá výška 30° se filtruje samostatně v hodinkách.",
+    "metrics": [
+      {
+        "method": "Bortle scale",
+        "name": "sky",
+        "value": 5
+      },
+      {
+        "method": "below horizon",
+        "name": "moon",
+        "value": "yes"
+      },
+      {
+        "method": "qualitative",
+        "name": "transparency",
+        "value": "good"
+      },
+      {
+        "method": "visual observation",
+        "name": "filters",
+        "value": "none"
+      },
+      {
+        "method": "aperture and focal length",
+        "name": "telescope_125",
+        "value": "TS ED 125/975 refractor"
+      },
+      {
+        "method": "aperture and focal length",
+        "name": "telescope_305",
+        "value": "Sky-Watcher Dobson 305/1500"
+      }
+    ]
+  },
+  "data_version": "2026-12-23.1",
+  "objects": [
+    {
+      "display_label": "IC4665",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC4665"
+    },
+    {
+      "display_label": "IC4756",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC4756"
+    },
+    {
+      "display_label": "M001",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1952"
+    },
+    {
+      "display_label": "M002",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7089"
+    },
+    {
+      "display_label": "M003",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5272"
+    },
+    {
+      "display_label": "M005",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5904"
+    },
+    {
+      "display_label": "M010",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6254"
+    },
+    {
+      "display_label": "M011",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6705"
+    },
+    {
+      "display_label": "M012",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6218"
+    },
+    {
+      "display_label": "M013",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6205"
+    },
+    {
+      "display_label": "M015",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7078"
+    },
+    {
+      "display_label": "M029",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6913"
+    },
+    {
+      "display_label": "M031",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0224"
+    },
+    {
+      "display_label": "M032",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0221"
+    },
+    {
+      "display_label": "M034",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1039"
+    },
+    {
+      "display_label": "M035",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2168"
+    },
+    {
+      "display_label": "M036",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1960"
+    },
+    {
+      "display_label": "M037",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2099"
+    },
+    {
+      "display_label": "M038",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1912"
+    },
+    {
+      "display_label": "M039",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7092"
+    },
+    {
+      "display_label": "M040",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:M040"
+    },
+    {
+      "display_label": "M042",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1976"
+    },
+    {
+      "display_label": "M043",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1982"
+    },
+    {
+      "display_label": "M044",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2632"
+    },
+    {
+      "display_label": "M045",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:Mel022"
+    },
+    {
+      "display_label": "M048",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2548"
+    },
+    {
+      "display_label": "M050",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2323"
+    },
+    {
+      "display_label": "M052",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7654"
+    },
+    {
+      "display_label": "M053",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC5024"
+    },
+    {
+      "display_label": "M057",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6720"
+    },
+    {
+      "display_label": "M064",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4826"
+    },
+    {
+      "display_label": "M065",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC3623"
+    },
+    {
+      "display_label": "M066",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3627"
+    },
+    {
+      "display_label": "M067",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2682"
+    },
+    {
+      "display_label": "M071",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6838"
+    },
+    {
+      "display_label": "M073",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6994"
+    },
+    {
+      "display_label": "M076",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0650"
+    },
+    {
+      "display_label": "M077",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1068"
+    },
+    {
+      "display_label": "M081",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3031"
+    },
+    {
+      "display_label": "M082",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3034"
+    },
+    {
+      "display_label": "M084",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4374"
+    },
+    {
+      "display_label": "M086",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4406"
+    },
+    {
+      "display_label": "M087",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4486"
+    },
+    {
+      "display_label": "M092",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6341"
+    },
+    {
+      "display_label": "M094",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4736"
+    },
+    {
+      "display_label": "M103",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0581"
+    },
+    {
+      "display_label": "M106",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4258"
+    },
+    {
+      "display_label": "NGC2392",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2392"
+    },
+    {
+      "display_label": "NGC457",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0457"
+    },
+    {
+      "display_label": "NGC5866",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC5866"
+    },
+    {
+      "display_label": "NGC6210",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6210"
+    },
+    {
+      "display_label": "NGC6543",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6543"
+    },
+    {
+      "display_label": "NGC663",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0663"
+    },
+    {
+      "display_label": "NGC6633",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6633"
+    },
+    {
+      "display_label": "NGC6826",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6826"
+    },
+    {
+      "display_label": "NGC7009",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7009"
+    },
+    {
+      "display_label": "NGC752",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0752"
+    },
+    {
+      "display_label": "NGC7662",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7662"
+    },
+    {
+      "display_label": "NGC7789",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7789"
+    },
+    {
+      "display_label": "NGC869",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0869"
+    },
+    {
+      "display_label": "NGC884",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0884"
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,26 @@
+name: Catalog checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/**"
+      - "tests/**"
+      - ".github/workflows/catalog.yml"
+
+concurrency:
+  group: catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run synthetic catalog tests
+        run: python -m unittest discover -s tests -v
+      - name: Compile Python sources
+        run: python -m py_compile tools/import_openngc.py tools/pack_catalog.py tests/fixtures_openngc.py tests/test_import_openngc.py tests/test_pack_catalog.py
