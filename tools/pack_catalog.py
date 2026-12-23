@@ -13,11 +13,17 @@ import sys
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .object_types import classify_openngc_type
+else:
+    from object_types import classify_openngc_type
+
 
 PACK_SCHEMA_VERSION = 1
 MAX_CHUNK_BYTES = 8192
 DATA_VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,47}\Z")
 MESSIER_LABELS = tuple(f"M{number:03d}" for number in range(1, 111))
+MESSIER_RE = re.compile(r"M0*(\d{1,3})\Z")
 
 
 class PackValidationError(ValueError):
@@ -104,9 +110,21 @@ def _encode_json(value: Any) -> bytes:
     return (text + "\n").encode("utf-8")
 
 
+def _display_catalog_label(label: str) -> str:
+    match = MESSIER_RE.fullmatch(label)
+    if match:
+        return f"M {int(match[1])}"
+    return label
+
+
 def _validate_catalog(
     catalog: Any,
-) -> tuple[dict[str, dict[str, Any]], dict[str, set[str]], dict[str, Any]]:
+) -> tuple[
+    dict[str, dict[str, Any]],
+    dict[str, set[str]],
+    dict[str, list[dict[str, str]]],
+    dict[str, Any],
+]:
     root = _require_object(catalog, "normalized catalog")
     _require_exact_keys(
         root,
@@ -147,6 +165,26 @@ def _validate_catalog(
         object_id = _nonempty_string(record.get("id"), f"{context}.id")
         if object_id in objects_by_id:
             raise PackValidationError(f"{context}: duplicate object id {object_id}")
+        source_type = _nonempty_string(
+            record.get("source_type_code"), f"{context}.source_type_code"
+        )
+        source_subtype = record.get("source_subtype_code")
+        if source_subtype is not None and (
+            not isinstance(source_subtype, str) or not source_subtype.strip()
+        ):
+            raise PackValidationError(
+                f"{context}.source_subtype_code: expected a non-empty string or null"
+            )
+        try:
+            display_type = classify_openngc_type(
+                source_type, source_subtype, record.get("catalog_ids")
+            )
+        except ValueError as exc:
+            raise PackValidationError(f"{context}: {exc}") from exc
+        if display_type is None and source_type != "NonEx":
+            raise PackValidationError(
+                f"{context}: duplicate rows should have been merged before packing"
+            )
         if "easy_125" not in record or record["easy_125"] is not None:
             raise PackValidationError(
                 f"{context}.easy_125: normalized source flags must be null"
@@ -209,6 +247,9 @@ def _validate_catalog(
     aliases_by_object: dict[str, set[str]] = {
         object_id: set() for object_id in objects_by_id
     }
+    uncertain_aliases_by_object: dict[str, list[dict[str, str]]] = {
+        object_id: [] for object_id in objects_by_id
+    }
     for index, designation_value in enumerate(raw_designations):
         context = f"normalized catalog.messier_designations[{index}]"
         designation = _require_object(designation_value, context)
@@ -225,21 +266,45 @@ def _validate_catalog(
             raise PackValidationError(f"{context}.object_id: unknown object {object_id}")
         designation_by_label[label] = object_id
         aliases_by_object[object_id].add(label)
+        if designation.get("identity_uncertain") is True:
+            note = _nonempty_string(
+                designation.get("identity_note_cs"), f"{context}.identity_note_cs"
+            )
+            uncertain_aliases_by_object[object_id].append(
+                {"label": _display_catalog_label(label), "note_cs": note}
+            )
 
     if set(designation_by_label) != set(MESSIER_LABELS):
         raise PackValidationError(
             "normalized catalog must contain exactly the M001–M110 designations"
         )
     m101_id = designation_by_label["M101"]
-    if designation_by_label["M102"] != m101_id:
-        raise PackValidationError("M102 must remain an alias of M101 in the normalized source")
+    m102_id = designation_by_label["M102"]
     m102_designation = next(
         item for item in raw_designations if item.get("label") == "M102"
     )
-    if m102_designation.get("alias_of") != "M101":
-        raise PackValidationError("M102 must declare alias_of M101")
+    n5866_ids = {
+        object_id
+        for object_id, record in objects_by_id.items()
+        if "NGC5866" in record["catalog_ids"]
+    }
+    if len(n5866_ids) != 1 or m102_id != next(iter(n5866_ids)):
+        raise PackValidationError("M102 must map to the disputed NGC 5866 identification")
+    if m102_id == m101_id or "M102" not in objects_by_id[m102_id]["catalog_ids"]:
+        raise PackValidationError("M102 and M101 must remain separate catalog targets")
+    if m102_designation.get("identity_uncertain") is not True:
+        raise PackValidationError("M102 must be marked as an uncertain historical identity")
+    if m102_designation.get("upstream_duplicate_of") != "M101":
+        raise PackValidationError("M102 must preserve the OpenNGC duplicate assertion")
 
-    return objects_by_id, aliases_by_object, source_summary
+    for aliases in uncertain_aliases_by_object.values():
+        aliases.sort(key=lambda item: item["label"])
+    return (
+        objects_by_id,
+        aliases_by_object,
+        uncertain_aliases_by_object,
+        source_summary,
+    )
 
 
 def _normalize_conditions(value: Any) -> dict[str, Any]:
@@ -305,6 +370,7 @@ def _curated_objects(
     curation: Any,
     objects_by_id: dict[str, dict[str, Any]],
     aliases_by_object: dict[str, set[str]],
+    uncertain_aliases_by_object: dict[str, list[dict[str, str]]],
 ) -> tuple[str, dict[str, Any], list[dict[str, Any]]]:
     root = _require_object(curation, "curation")
     _require_exact_keys(
@@ -336,8 +402,6 @@ def _curated_objects(
             {
                 "object_id",
                 "display_label",
-                "type_cs",
-                "subtype_cs",
                 "easy_125",
                 "easy_305",
             },
@@ -361,15 +425,17 @@ def _curated_objects(
                 f"{context}.display_label: {display_label} is not an alias of {object_id}"
             )
 
-        type_cs = _nonempty_string(entry["type_cs"], f"{context}.type_cs")
-        subtype_value = entry["subtype_cs"]
-        if subtype_value is not None and (
-            not isinstance(subtype_value, str) or not subtype_value.strip()
-        ):
-            raise PackValidationError(
-                f"{context}.subtype_cs: expected a non-empty Czech subtype or null"
+        try:
+            display_type = classify_openngc_type(
+                source_record["source_type_code"],
+                source_record["source_subtype_code"],
+                source_record["catalog_ids"],
             )
-        subtype_cs = subtype_value.strip() if isinstance(subtype_value, str) else None
+        except ValueError as exc:
+            raise PackValidationError(f"{context}: {exc}") from exc
+        if display_type is None:
+            raise PackValidationError(f"{context}: this source row cannot be displayed")
+        type_cs, subtype_cs = display_type
 
         easy_125 = entry["easy_125"]
         easy_305 = entry["easy_305"]
@@ -420,11 +486,11 @@ def _curated_objects(
                 f"{context}: an easy object must have both J2000 coordinates"
             )
 
-        catalog_ids = sorted(supported_labels)
+        catalog_ids = sorted(_display_catalog_label(label) for label in supported_labels)
         curated.append(
             {
                 "id": object_id,
-                "display_label": display_label,
+                "display_label": _display_catalog_label(display_label),
                 "catalog_ids": catalog_ids,
                 "type_cs": type_cs,
                 "subtype_cs": subtype_cs,
@@ -435,6 +501,11 @@ def _curated_objects(
                 "angular_size_arcmin": ocular_size,
                 "easy_125": easy_125,
                 "easy_305": easy_305,
+                **(
+                    {"uncertain_aliases": uncertain_aliases_by_object[object_id]}
+                    if uncertain_aliases_by_object[object_id]
+                    else {}
+                ),
             }
         )
 
@@ -469,9 +540,14 @@ def build_pack(
 
     if type(max_chunk_bytes) is not int or max_chunk_bytes <= 0:
         raise PackValidationError("max_chunk_bytes must be a positive integer")
-    objects_by_id, aliases_by_object, upstream = _validate_catalog(normalized_catalog)
+    (
+        objects_by_id,
+        aliases_by_object,
+        uncertain_aliases_by_object,
+        upstream,
+    ) = _validate_catalog(normalized_catalog)
     data_version, conditions, curated = _curated_objects(
-        curation, objects_by_id, aliases_by_object
+        curation, objects_by_id, aliases_by_object, uncertain_aliases_by_object
     )
 
     chunk_records: list[list[dict[str, Any]]] = []

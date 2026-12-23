@@ -27,17 +27,15 @@ Každý objekt curation má povinné:
 | --- | --- | --- |
 | object_id | string | Musí přesně odpovídat stabilnímu id v normalized importer JSON. |
 | display_label | string | Kanonické zobrazené katalogové označení, které je mezi catalog_ids objektu nebo jeho Messier aliasy. |
-| type_cs | string | Neprázdný český typ. |
-| subtype_cs | string or null | Český podtyp; null znamená, že objekt nemá samostatný podtyp. |
 | easy_125 | boolean | Povinné skutečné JSON true/false. |
 | easy_305 | boolean | Povinné skutečné JSON true/false. |
 | ocular_size_arcmin | object, optional | Curation rozměry major/minor v arcmin. Každá osa je kladné konečné číslo nebo null; alespoň jedna osa musí být známá. Pokud pole chybí nebo je null, použijí se dostupné rozměry z importeru. |
 
-Chybějící, null nebo jinak neznámá hodnota easy_125/easy_305 zastaví balení. Záznam se zařadí jen tehdy, když je alespoň jeden příznak true; záznamy false/false se do chunků nedostanou. Každý curation object_id smí být uveden jen jednou.
+Chybějící, null nebo jinak neznámá hodnota easy_125/easy_305 zastaví balení. Záznam se zařadí jen tehdy, když je alespoň jeden příznak true; záznamy false/false se do chunků nedostanou. Každý curation object_id smí být uveden jen jednou. Český typ/podtyp se vždy odvodí z připnutého OpenNGC `Type`/`Hubble` podle [TYPE_MAPPING.md](TYPE_MAPPING.md); není součástí ručně editované curation položky.
 
 ## Výstup
 
-Každý chunk je kompaktní UTF-8 JSON s koncovým newline a obsahuje schema_version, data_version, chunk_index a vybrané objekty. Objekt obsahuje id, display_label, všechny katalogové aliasy, český typ/podtyp, J2000 souřadnice, ocular-relevant angular size a oba boolean easy příznaky. Messier alias M102 zůstává uveden u stejného objektu jako M101.
+Každý chunk je kompaktní UTF-8 JSON s koncovým newline a obsahuje schema_version, data_version, chunk_index a vybrané objekty. Objekt obsahuje id, display_label, všechny katalogové aliasy, český typ/podtyp, J2000 souřadnice, ocular-relevant angular size a oba boolean easy příznaky. M102 je veden samostatně jako nejistý historický alias NGC 5866; výstup jeho objektu proto nese malé pole `uncertain_aliases` s vysvětlením a M101 zůstává samostatný cíl.
 
 Limit 8192 bajtů se měří nad kompletními serializovanými bajty chunku včetně obálky, delimitérů a newline. Pokud jediný záznam limit překročí, packer jej odmítne a uvede jeho id i požadovaný počet bajtů.
 

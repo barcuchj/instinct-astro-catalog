@@ -1,3 +1,3 @@
 # Generovaná data
 
-Sem patří až verzované, validované výstupy katalogu určené klientovi. Surové vstupy OpenNGC ukládej lokálně do ignorované `data/source/`; nikdy je omylem necommituj. Zatím zde nejsou žádná vydaná data.
+`release/2026-12-23.1/` obsahuje verzovaný balíček pro klienta: manifest a tři validované chunky do 8 192 bajtů. Packer ověřuje délky a SHA-256. Surové vstupy OpenNGC ukládej lokálně do ignorované `data/source/`; nikdy je necommituj.

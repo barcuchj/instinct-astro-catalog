@@ -307,6 +307,16 @@ def _split_list(value: str) -> list[str]:
     return [part.strip() for part in value.split(",") if part.strip()]
 
 
+def _canonical_catalog_identifier(value: str) -> str:
+    """Remove OpenNGC's four-digit padding from a public NGC/IC label."""
+
+    match = re.fullmatch(r"(NGC|IC)(\d{4})(.*)", value)
+    if not match:
+        return value
+    prefix, number, suffix = match.groups()
+    return f"{prefix}{int(number)}{suffix}"
+
+
 def _source_record(row: dict[str, str], filename: str) -> dict[str, Any]:
     name = row["Name"].strip()
     ra_text = row["RA"].strip()
@@ -317,9 +327,12 @@ def _source_record(row: dict[str, str], filename: str) -> dict[str, Any]:
         ra_deg = None
         dec_deg = None
 
-    catalog_ids = {name}
+    catalog_ids = {_canonical_catalog_identifier(name)}
     for field in ("NGC", "IC"):
-        catalog_ids.update(f"{field}{reference}" for reference in _parse_references(row[field], field, filename, 0))
+        catalog_ids.update(
+            _canonical_catalog_identifier(f"{field}{reference}")
+            for reference in _parse_references(row[field], field, filename, 0)
+        )
     m_value = row["M"].strip()
     if m_value:
         catalog_ids.add(f"M{int(m_value):03d}")
@@ -328,7 +341,7 @@ def _source_record(row: dict[str, str], filename: str) -> dict[str, Any]:
     if row["Type"] == "Dup":
         for field in ("NGC", "IC"):
             duplicate_refs.extend(
-                f"{field}{reference}"
+                _canonical_catalog_identifier(f"{field}{reference}")
                 for reference in _parse_references(row[field], field, filename, 0)
             )
 
@@ -366,6 +379,73 @@ def _source_record(row: dict[str, str], filename: str) -> dict[str, Any]:
         },
         "easy_125": None,
         "easy_305": None,
+    }
+
+
+def _merge_duplicate_aliases(
+    objects_by_id: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Merge source rows marked Dup into their canonical NGC/IC target."""
+
+    canonical_by_name: dict[str, dict[str, Any]] = {}
+    canonical_by_alias: dict[str, set[str]] = {}
+    for record in objects_by_id.values():
+        if record["source_type_code"] in {"Dup", "NonEx"}:
+            continue
+        source_name = _canonical_catalog_identifier(record["source_name"])
+        if source_name in canonical_by_name:
+            raise ImportValidationError(
+                f"ambiguous canonical source name while resolving duplicate: {source_name}"
+            )
+        canonical_by_name[source_name] = record
+        for alias in record["catalog_ids"]:
+            canonical_by_alias.setdefault(alias, set()).add(record["id"])
+
+    merged_ids: set[str] = set()
+    unresolved_references: list[str] = []
+    for record in objects_by_id.values():
+        if record["source_type_code"] != "Dup":
+            continue
+        target_ids: set[str] = set()
+        for reference in record["duplicate_of"] or []:
+            direct = canonical_by_name.get(reference)
+            if direct is not None:
+                target_ids.add(direct["id"])
+                continue
+            aliases = canonical_by_alias.get(reference, set())
+            if len(aliases) == 1:
+                target_ids.update(aliases)
+            elif not aliases:
+                unresolved_references.append(f"{record['source_name']} -> {reference}")
+            else:
+                raise ImportValidationError(
+                    f"ambiguous duplicate target for {record['source_name']}: {reference}"
+                )
+
+        if len(target_ids) != 1:
+            targets = ", ".join(sorted(target_ids)) or "none"
+            raise ImportValidationError(
+                f"cannot resolve duplicate {record['source_name']} to one canonical object; "
+                f"resolved targets: {targets}"
+            )
+
+        target_id = next(iter(target_ids))
+        if target_id == record["id"]:
+            raise ImportValidationError(
+                f"duplicate {record['source_name']} resolves to itself"
+            )
+        target = objects_by_id[target_id]
+        target["catalog_ids"] = sorted(
+            set(target["catalog_ids"]) | set(record["catalog_ids"])
+        )
+        merged_ids.add(record["id"])
+
+    for object_id in merged_ids:
+        del objects_by_id[object_id]
+
+    return {
+        "merged_duplicate_rows": len(merged_ids),
+        "unresolved_duplicate_references": sorted(unresolved_references),
     }
 
 
@@ -407,12 +487,24 @@ def normalize_catalog(
         if m_value and row["Type"] != "Dup":
             direct_messier.setdefault(int(m_value), []).append(record)
 
+    duplicate_resolution = _merge_duplicate_aliases(objects_by_id)
+
     if messier_alias_row is None:
         raise ImportValidationError("addendum.csv is missing the M102 duplicate alias")
     m101_records = direct_messier.get(101, [])
     if len(m101_records) != 1:
         raise ImportValidationError("expected exactly one canonical Messier 101 record")
-    m101_record = m101_records[0]
+    m102_records = [
+        record
+        for record in objects_by_id.values()
+        if "NGC5866" in record["catalog_ids"]
+        and record["source_type_code"] not in {"Dup", "NonEx"}
+    ]
+    if len(m102_records) != 1:
+        raise ImportValidationError(
+            "expected exactly one canonical NGC 5866 record for the disputed M102 identity"
+        )
+    m102_record = m102_records[0]
     m102_source_id = f"openngc:{messier_alias_row['Name'].strip()}"
     if m102_source_id in objects_by_id:
         raise ImportValidationError("M102 alias record unexpectedly appears as an object")
@@ -421,18 +513,23 @@ def normalize_catalog(
     for number in range(1, 111):
         label = f"M{number:03d}"
         if number == 102:
-            target = m101_record
+            target = m102_record
+            target["catalog_ids"] = sorted(set(target["catalog_ids"]) | {label})
             designation = {
                 "label": label,
                 "number": number,
                 "object_id": target["id"],
-                "alias_of": "M101",
+                "identity_uncertain": True,
+                "identity_note_cs": (
+                    "Toto vydání přiřazuje M102 galaxii NGC 5866; OpenNGC uvádí "
+                    "duplicitní označení M101 a poznamenává, že identifikace je sporná."
+                ),
+                "upstream_duplicate_of": "M101",
                 "source_record_id": m102_source_id,
                 "source_name": messier_alias_row["Name"].strip(),
                 "source_type_code": messier_alias_row["Type"],
                 "source_file": "addendum.csv",
             }
-            target["catalog_ids"] = sorted(set(target["catalog_ids"]) | {label})
             designations.append(designation)
             continue
 
@@ -468,6 +565,7 @@ def normalize_catalog(
             "version": SOURCE_VERSION,
             "release_url": SOURCE_RELEASE_URL,
             "license": SOURCE_LICENSE,
+            "duplicate_resolution": duplicate_resolution,
             "files": [
                 {
                     "name": name,

@@ -5,7 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.fixtures_openngc import complete_synthetic_rows, sample_rows, write_synthetic_csv
+from tests.fixtures_openngc import (
+    complete_synthetic_rows,
+    sample_rows,
+    source_row,
+    write_synthetic_csv,
+)
 from tools import import_openngc
 
 
@@ -46,6 +51,50 @@ class OpenNGCImportTests(unittest.TestCase):
         non_existing = import_openngc._source_record(read_rows[2], "NGC.csv")
         self.assertEqual(non_existing["coordinates_j2000_deg"], {"ra": None, "dec": None})
 
+    def test_ngc_and_ic_labels_remove_upstream_zero_padding(self) -> None:
+        row = import_openngc._source_record(
+            source_row(
+                "NGC0457",
+                "OCl",
+                RA="01:02:03.4",
+                Dec="+04:05:06.7",
+                NGC="0457A",
+                IC="0001",
+            ),
+            "NGC.csv",
+        )
+        self.assertEqual(row["source_name"], "NGC0457")
+        self.assertEqual(row["catalog_ids"], ["IC1", "NGC457", "NGC457A"])
+
+    def test_duplicate_rows_merge_into_the_canonical_object(self) -> None:
+        ngc_rows, addendum_rows = complete_synthetic_rows()
+        ngc_rows.append(
+            source_row("NGC8001", "Dup", NGC="7001")
+        )
+        catalog = import_openngc.normalize_catalog(ngc_rows, addendum_rows)
+
+        objects = {item["id"]: item for item in catalog["objects"]}
+        target = objects["openngc:NGC7001"]
+        self.assertIn("NGC8001", target["catalog_ids"])
+        self.assertNotIn("openngc:NGC8001", objects)
+        self.assertEqual(catalog["source"]["duplicate_resolution"]["merged_duplicate_rows"], 1)
+
+    def test_disputed_m102_designation_points_to_ngc5866_and_preserves_upstream_note(self) -> None:
+        ngc_rows, addendum_rows = complete_synthetic_rows()
+        catalog = import_openngc.normalize_catalog(ngc_rows, addendum_rows)
+
+        designations = {item["label"]: item for item in catalog["messier_designations"]}
+        m101 = designations["M101"]
+        m102 = designations["M102"]
+        self.assertNotEqual(m102["object_id"], m101["object_id"])
+        self.assertEqual(m102["object_id"], "openngc:NGC5866")
+        self.assertTrue(m102["identity_uncertain"])
+        self.assertEqual(m102["upstream_duplicate_of"], "M101")
+        self.assertIn("M102", next(
+            item["catalog_ids"] for item in catalog["objects"]
+            if item["id"] == "openngc:NGC5866"
+        ))
+
     def test_every_messier_label_and_aliases_are_preserved(self) -> None:
         ngc_rows, addendum_rows = complete_synthetic_rows()
         catalog = import_openngc.normalize_catalog(ngc_rows, addendum_rows)
@@ -62,11 +111,11 @@ class OpenNGCImportTests(unittest.TestCase):
         self.assertEqual(
             objects[designations["M045"]["object_id"]]["source_name"], "Mel022"
         )
-        self.assertEqual(
+        self.assertNotEqual(
             designations["M102"]["object_id"], designations["M101"]["object_id"]
         )
-        self.assertEqual(designations["M102"]["alias_of"], "M101")
-        self.assertIn("M102", objects[designations["M101"]["object_id"]]["catalog_ids"])
+        self.assertEqual(designations["M102"]["object_id"], "openngc:NGC5866")
+        self.assertIn("M102", objects[designations["M102"]["object_id"]]["catalog_ids"])
         self.assertTrue(all(item["easy_125"] is None for item in objects.values()))
         self.assertTrue(all(item["easy_305"] is None for item in objects.values()))
 

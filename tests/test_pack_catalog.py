@@ -40,7 +40,6 @@ def curation_entry(
     *,
     easy_125: bool = True,
     easy_305: bool = False,
-    subtype_cs: str | None = "syntetický podtyp",
     ocular_size_arcmin: dict[str, float | None] | None = None,
 ) -> dict[str, Any]:
     designation = next(
@@ -49,8 +48,6 @@ def curation_entry(
     entry: dict[str, Any] = {
         "object_id": designation["object_id"],
         "display_label": label,
-        "type_cs": "syntetický typ",
-        "subtype_cs": subtype_cs,
         "easy_125": easy_125,
         "easy_305": easy_305,
     }
@@ -87,10 +84,12 @@ class CatalogPackerTests(unittest.TestCase):
         payload = json.loads(pack["chunks"][0]["content"].decode("utf-8"))
         self.assertEqual(len(payload["objects"]), 2)
         objects = {item["display_label"]: item for item in payload["objects"]}
-        self.assertEqual(objects["M101"]["angular_size_arcmin"], {"major": 18.0, "minor": 17.0})
-        self.assertIn("M102", objects["M101"]["catalog_ids"])
-        self.assertEqual(objects["M101"]["easy_125"], True)
-        self.assertEqual(objects["M040"]["easy_305"], True)
+        self.assertEqual(objects["M 101"]["angular_size_arcmin"], {"major": 18.0, "minor": 17.0})
+        self.assertNotIn("M 102", objects["M 101"]["catalog_ids"])
+        self.assertEqual(objects["M 101"]["easy_125"], True)
+        self.assertEqual(objects["M 101"]["type_cs"], "Galaxie")
+        self.assertEqual(objects["M 101"]["subtype_cs"], "Spirální")
+        self.assertEqual(objects["M 40"]["easy_305"], True)
         self.assertEqual(pack["manifest"]["object_count"], 2)
         self.assertEqual(pack["manifest"]["upstream"]["version"], "v20260501")
         self.assertEqual(
@@ -110,12 +109,44 @@ class CatalogPackerTests(unittest.TestCase):
             },
         )
 
+    def test_packs_disputed_m102_as_an_uncertain_alias_of_ngc5866(self) -> None:
+        catalog = synthetic_catalog()
+        entry = curation_entry(catalog, "M102", easy_125=True, easy_305=True)
+        pack = pack_catalog.build_pack(catalog, curation_document([entry]))
+        payload = json.loads(pack["chunks"][0]["content"].decode("utf-8"))
+        obj = payload["objects"][0]
+
+        self.assertEqual(obj["id"], "openngc:NGC5866")
+        self.assertIn("NGC5866", obj["catalog_ids"])
+        self.assertIn("M 102", obj["catalog_ids"])
+        self.assertEqual(obj["type_cs"], "Galaxie")
+        self.assertEqual(obj["subtype_cs"], "Lentikulární / spirální")
+        self.assertEqual(obj["uncertain_aliases"][0]["label"], "M 102")
+        self.assertIn("identifikace je sporná", obj["uncertain_aliases"][0]["note_cs"])
+
+    def test_packs_messier_73_as_an_asterism(self) -> None:
+        catalog = synthetic_catalog()
+        pack = pack_catalog.build_pack(
+            catalog,
+            curation_document([curation_entry(catalog, "M073")]),
+        )
+        payload = json.loads(pack["chunks"][0]["content"].decode("utf-8"))
+
+        self.assertEqual(payload["objects"][0]["display_label"], "M 73")
+        self.assertEqual(payload["objects"][0]["type_cs"], "Asterismus")
+        self.assertIsNone(payload["objects"][0]["subtype_cs"])
+
     def test_chunks_are_deterministic_and_manifest_checksums_match(self) -> None:
         catalog = synthetic_catalog()
-        entries = [
-            curation_entry(catalog, f"M{number:03d}", subtype_cs="x" * 4300)
-            for number in (3, 1, 2)
-        ]
+        for number in (1, 2, 3):
+            record_id = next(
+                item["object_id"]
+                for item in catalog["messier_designations"]
+                if item["label"] == f"M{number:03d}"
+            )
+            record = next(item for item in catalog["objects"] if item["id"] == record_id)
+            record["catalog_ids"].append("synthetic-" + str(number) + "x" * 4100)
+        entries = [curation_entry(catalog, f"M{number:03d}") for number in (3, 1, 2)]
         first = pack_catalog.build_pack(catalog, curation_document(entries))
         reordered_curation = curation_document(list(reversed(entries)))
         reordered_curation["conditions"]["metrics"].reverse()
@@ -144,9 +175,15 @@ class CatalogPackerTests(unittest.TestCase):
 
     def test_rejects_a_single_record_over_the_chunk_limit(self) -> None:
         catalog = synthetic_catalog()
-        oversized = curation_document(
-            [curation_entry(catalog, "M001", subtype_cs="x" * 9000)]
+        object_id = next(
+            item["object_id"]
+            for item in catalog["messier_designations"]
+            if item["label"] == "M001"
         )
+        next(item for item in catalog["objects"] if item["id"] == object_id)["catalog_ids"].append(
+            "x" * 9000
+        )
+        oversized = curation_document([curation_entry(catalog, "M001")])
         with self.assertRaisesRegex(
             pack_catalog.PackValidationError,
             "one serialized record needs .* over the 8192-byte chunk limit",
@@ -155,9 +192,15 @@ class CatalogPackerTests(unittest.TestCase):
 
     def test_chunk_limit_counts_utf8_bytes_not_character_count(self) -> None:
         catalog = synthetic_catalog()
-        multibyte = curation_document(
-            [curation_entry(catalog, "M001", subtype_cs="ž" * 4100)]
+        object_id = next(
+            item["object_id"]
+            for item in catalog["messier_designations"]
+            if item["label"] == "M001"
         )
+        next(item for item in catalog["objects"] if item["id"] == object_id)["catalog_ids"].append(
+            "ž" * 4100
+        )
+        multibyte = curation_document([curation_entry(catalog, "M001")])
         with self.assertRaisesRegex(
             pack_catalog.PackValidationError,
             "one serialized record needs .* over the 8192-byte chunk limit",

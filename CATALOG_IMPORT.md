@@ -22,11 +22,13 @@ Při chybějícím souboru, neshodném SHA-256, změně schématu nebo neplatné
 ## Normalizace
 
 - Zahrne všechny řádky NGC.csv jako kandidáty a messierovské řádky M40/M45 z addendum.csv. Ostatní řádky addenda se do tohoto importu nezařazují.
-- Vydá přesně označení M001 až M110. M40 zůstává řádkem M040, M45 má zdrojové označení Mel022 a označení M045. M102 se zachová jako alias na objekt M101 s alias_of: M101 podle upstream řádku typu Dup.
+- Vydá přesně označení M001 až M110. M40 zůstává samostatnou dvojhvězdou, M45 má zdrojové označení Mel022 a označení M045. Historicky sporné M102 se v aplikaci přiřazuje NGC5866 s `identity_uncertain=true`; současně se uchovává fakt, že OpenNGC v řádku `addendum.csv` označuje M102 jako duplicitu M101. Zdůvodnění je v [kuraci](CURATION.md).
+- Kanonizuje veřejná NGC/IC označení bez upstream čtyřmístného nulového doplnění (`NGC0457` → `NGC457`, `IC0001` → `IC1`), přičemž interní `source_name` a stabilní id zachovají původní jméno.
+- Záznamy OpenNGC typu `Dup` sloučí do jednoznačného cíle jako aliasy; připnutá verze obsahuje 651 sloučených duplicit. Neexistující objekty `NonEx` zůstanou v normalizovaném mezivýstupu jako zdrojové záznamy, ale nejsou způsobilé pro balíček.
 - Zachová zdrojový typ, hubbleovský podtyp, identifikátory a dostupné souřadnice, rozměry, magnitudy, povrchový jas, common names a provenance/poznámky. Souřadnice převádí z J2000 HH:MM:SS / ±DD:MM:SS na stupně. Chybějící údaje zůstanou null nebo prázdným seznamem.
 - SurfBr se ukládá jako průměrný B-band surface brightness v mag/arcsec² uvnitř 25 mag isophote podle OpenNGC field guide. Katalogová hodnota se nepřevádí na V-band.
 - easy_125 a easy_305 jsou u každého objektu vždy explicitně null; import nepředstírá kurátorské rozhodnutí o pozorovací snadnosti.
-- source_type_code a source_subtype_code zachovávají upstream kód Type a Hubble; české typy ani podtypy se zde nedoplňují.
+- source_type_code a source_subtype_code zachovávají upstream kód Type a Hubble. České štítky se reprodukovatelně vytvářejí až v packeru podle [TYPE_MAPPING.md](TYPE_MAPPING.md); M73 je výslovná kurátorská výjimka typu `Asterismus`.
 
 Výstupní data jsou odvozena z OpenNGC, licencována CC BY-SA 4.0 a vyžadují atribuci/share-alike podle [LICENSE-DATA.md](LICENSE-DATA.md). Tento import nepublikuje ani necommitne vygenerovaný katalog.
 

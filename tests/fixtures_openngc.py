@@ -66,6 +66,13 @@ def sample_rows() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
         ),
         source_row("IC5201", "NonEx"),
         source_row("NGC7004", "Dup", NGC="7001"),
+        source_row(
+            "NGC5866",
+            "G",
+            RA="15:06:29.50",
+            Dec="+55:45:47.6",
+            Hubble="S0-a",
+        ),
     ]
     addendum = [
         source_row(
@@ -99,19 +106,31 @@ def complete_synthetic_rows() -> tuple[list[dict[str, str]], list[dict[str, str]
     for number in range(1, 111):
         if number in {40, 45, 102}:
             continue
+        object_type = "Other" if number == 73 else "G"
+        fields = {
+            "RA": "12:34:56.7",
+            "Dec": "+12:34:56.7",
+            "M": f"{number:03d}",
+            "V-Mag": "9.9",
+        }
+        if object_type == "G":
+            fields["Hubble"] = "Sb"
         ngc.append(
             source_row(
                 f"NGC{7000 + number:04d}",
-                "G",
-                **{
-                    "RA": "12:34:56.7",
-                    "Dec": "+12:34:56.7",
-                    "M": f"{number:03d}",
-                    "V-Mag": "9.9",
-                    "Hubble": "Sb",
-                },
+                object_type,
+                **fields,
             )
         )
+    ngc.append(
+        source_row(
+            "NGC5866",
+            "G",
+            RA="15:06:29.50",
+            Dec="+55:45:47.6",
+            Hubble="S0-a",
+        )
+    )
     addendum = [
         source_row("M040", "**", RA="10:11:12.0", Dec="+13:14:15.0", M="040"),
         source_row("Mel022", "OCl", RA="16:17:18.0", Dec="-19:20:21.0", M="045"),
