@@ -10,11 +10,11 @@
 - [x] Připravit počáteční curation 61 snadných cílů pro TS ED 125/975 a Sky-Watcher 305/1500 při Bortle 5, Měsíci pod obzorem, dobré průzračnosti a bez filtrů.
 - [x] Generovat deterministický balíček se třemi chunky do 8 KiB a manifestem SHA-256.
 - [x] `DATA-04`: dynamické polohy planet Merkur–Neptun ponechat v samostatné aplikaci; veřejný statický katalog neobsahuje jejich koeficienty ani časově proměnné souřadnice.
+- [x] `DATA-05`: znovu sestavit release, ověřit staged diff/licenci, pushnout a aktualizovat draft PR #1. Release ještě není v `main`.
 
 ## Rozpracováno
 
 - [ ] `DATA-02`: individuálně projít další Messierovy/NGC/IC kandidáty a doložit hraniční příznaky. První výběr zůstává konzervativní; zejména NGC kandidáti programu Astronomical League nejsou automaticky označeni jako snadní.
-- [ ] `DATA-05`: zopakovat čistý build, ověřit finální staged diff a licenci, pak aktualizovat draft PR. Data zatím nejsou sloučena do `main`; raw GitHub URL bude dostupná až po merge.
 
 ## Odloženo
 
