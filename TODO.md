@@ -11,7 +11,7 @@
 - [x] Generovat deterministický balíček se třemi chunky do 8 KiB a manifestem SHA-256.
 - [x] Generovat stabilní `data/latest.json` ukazující na verzovaný manifest pro kontrolu nové verze klientem.
 - [x] `DATA-04`: dynamické polohy planet Merkur–Neptun ponechat v samostatné aplikaci; veřejný statický katalog neobsahuje jejich koeficienty ani časově proměnné souřadnice.
-- [x] `DATA-05`: znovu sestavit release, ověřit staged diff/licenci, pushnout a aktualizovat draft PR #1. Release ještě není v `main`.
+- [x] `DATA-05`: znovu sestavit release, ověřit staged diff/licenci a aktualizovat PR #1. Release `2026-12-23.1` je sloučený do `main` a dostupný přes stabilní `data/latest.json`.
 
 ## Rozpracováno
 
