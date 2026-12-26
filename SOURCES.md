@@ -16,6 +16,13 @@ Při každém vydání zapiš datum kontroly, seznam skutečně použitých pol�
 
 Astronomical League, Faint Fuzzies, Nightbase, Skyhound, Binocular Sky, Tony Flanders a SEDS jsou citovány v [CURATION.md](CURATION.md). Jejich pozorování, predikce a popisy slouží pouze jako doklad vlastního rozhodnutí o `easy_*`; neimportuje se z nich katalog, text ani obrázky. Licence jejich webového obsahu se nepoužívá ani se nepředpokládá. Datum kontroly výběru je 2026-12-23.
 
+## Vektorové spojnice souhvězdí (`data/maps/*.json`)
+
+- **Autor/zdroj:** Olaf Frohn, [d3-celestial](https://github.com/ofrohn/d3-celestial) (`data/constellations.lines.json`).
+- **Připnutý commit:** `7e720a3de062059d4c5400a379146a601d9010e0` (datum získání 2026-12-26, SHA-256 `294f66bef5d5cf50b1e17f16d2efa1d97a15131612c68dd935adef6e7373e13c`).
+- **Licence:** BSD 3-Clause License (Copyright © 2015–2019, Olaf Frohn).
+- **Provedené úpravy:** Projekce každé z 88 IAU souhvězdí do kompaktní tangenciální mřížky `0..100` (sever nahoru, východ vlevo) v `tools/build_constellation_maps.py` pro vektorové vykreslení na hodinkách; dvě části `Ser` sloučeny do `Ser.json`.
+
 ## Dynamická data planet
 
 Způsob výpočtu nebo zdroj efemerid není dosud vybrán. Než se přidá, zaznamenej instituci/autora, verzi a datum, licenci, přesnost a podmínky použití. Upřednostni výpočet v hodinkách, aby GPS pozorovatele neopustila zařízení.
