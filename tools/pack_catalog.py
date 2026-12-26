@@ -14,8 +14,10 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
+    from .constellations import constellation_name_cs
     from .object_types import classify_openngc_type
 else:
+    from constellations import constellation_name_cs
     from object_types import classify_openngc_type
 
 
@@ -489,6 +491,10 @@ def _curated_objects(
             )
 
         catalog_ids = sorted(_display_catalog_label(label) for label in supported_labels)
+        try:
+            constellation_cs = constellation_name_cs(source_record.get("constellation_code"))
+        except ValueError as exc:
+            raise PackValidationError(f"{context}: {exc}") from exc
         curated.append(
             {
                 "id": object_id,
@@ -496,6 +502,7 @@ def _curated_objects(
                 "catalog_ids": catalog_ids,
                 "type_cs": type_cs,
                 "subtype_cs": subtype_cs,
+                "constellation_cs": constellation_cs or None,
                 "coordinates_j2000_deg": {
                     "ra": coordinates["ra"],
                     "dec": coordinates["dec"],
@@ -594,6 +601,7 @@ def _watch_tuple(record: dict[str, Any]) -> list[Any]:
         aliases,
         size_str,
         note_str,
+        record.get("constellation_cs") or "",
     ]
 
 

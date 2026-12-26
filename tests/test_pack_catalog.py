@@ -271,6 +271,10 @@ class CatalogPackerTests(unittest.TestCase):
 
     def test_watch_compact_pack_generates_small_flat_chunks_and_index(self) -> None:
         catalog = synthetic_catalog()
+        m101_id = next(
+            d["object_id"] for d in catalog["messier_designations"] if d["label"] == "M101"
+        )
+        next(obj for obj in catalog["objects"] if obj["id"] == m101_id)["constellation_code"] = "UMa"
         selected = [
             curation_entry(
                 catalog,
@@ -300,6 +304,7 @@ class CatalogPackerTests(unittest.TestCase):
         self.assertEqual(m101[5], 25)  # major >= 20' -> 25mm for 125mm
         self.assertEqual(m101[6], 30)  # major >= 20' -> 30mm for 305mm
         self.assertEqual(m101[8], "22′ × 20′")
+        self.assertEqual(m101[10], "Velká medvědice")
 
         m40 = tuples["M 40"]
         self.assertEqual(m40[3], 2)  # easy_305 only
