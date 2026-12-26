@@ -305,9 +305,11 @@ class CatalogPackerTests(unittest.TestCase):
         self.assertEqual(m101[6], 30)  # major >= 20' -> 30mm for 305mm
         self.assertEqual(m101[8], "22′ × 20′")
         self.assertEqual(m101[10], "Velká medvědice")
+        self.assertEqual(m101[11], "Bez > CLS")
 
         m40 = tuples["M 40"]
         self.assertEqual(m40[3], 2)  # easy_305 only
+        self.assertEqual(m40[11], "Bez")
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             data_dir = Path(temporary_directory) / "data"

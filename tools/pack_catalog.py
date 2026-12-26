@@ -576,6 +576,24 @@ def _eyepiece_focal_mm(record: dict[str, Any], instrument_index: int) -> int:
     return 12 if instrument_index == 0 else 15
 
 
+def _filter_recommendation(record: dict[str, Any]) -> str:
+    """Return conservative visual filter priority string (best > fallback)."""
+    type_cs = record.get("type_cs")
+    subtype_cs = record.get("subtype_cs")
+    if type_cs == "Mlhovina":
+        if subtype_cs == "Planetární":
+            return "OIII > UHC"
+        if subtype_cs == "Reflexní":
+            return "Bez > CLS"
+        return "UHC > OIII > CLS"
+    if type_cs == "Pozůstatek supernovy":
+        # M 1 has continuum synchrotron emission; narrowband OIII dims it.
+        return "Bez > UHC"
+    if type_cs == "Galaxie":
+        return "Bez > CLS"
+    return "Bez"
+
+
 def _watch_tuple(record: dict[str, Any]) -> list[Any]:
     flags = (1 if record["easy_125"] else 0) | (2 if record["easy_305"] else 0)
     type_cs = record["type_cs"]
@@ -602,6 +620,7 @@ def _watch_tuple(record: dict[str, Any]) -> list[Any]:
         size_str,
         note_str,
         record.get("constellation_cs") or "",
+        _filter_recommendation(record),
     ]
 
 
