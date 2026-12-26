@@ -34,8 +34,62 @@
       }
     ]
   },
-  "data_version": "2026-12-26.4",
+  "data_version": "2026-12-26.5",
   "objects": [
+    {
+      "display_label": "IC342",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:IC0342"
+    },
+    {
+      "display_label": "IC405",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:IC0405"
+    },
+    {
+      "display_label": "IC1613",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:IC1613"
+    },
+    {
+      "display_label": "IC1805",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC1805"
+    },
+    {
+      "display_label": "IC1848",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC1848"
+    },
+    {
+      "display_label": "IC2157",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:IC2157"
+    },
+    {
+      "display_label": "IC2391",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC2391"
+    },
+    {
+      "display_label": "IC2602",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:IC2602"
+    },
+    {
+      "display_label": "IC2944",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC2944"
+    },
     {
       "display_label": "IC4665",
       "easy_125": true,
@@ -43,10 +97,40 @@
       "object_id": "openngc:IC4665"
     },
     {
+      "display_label": "IC4703",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC4703"
+    },
+    {
+      "display_label": "M024",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC4715"
+    },
+    {
+      "display_label": "M025",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC4725"
+    },
+    {
       "display_label": "IC4756",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:IC4756"
+    },
+    {
+      "display_label": "IC4996",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC4996"
+    },
+    {
+      "display_label": "IC5146",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:IC5146"
     },
     {
       "display_label": "M040",
@@ -61,6 +145,61 @@
       "object_id": "openngc:Mel022"
     },
     {
+      "display_label": "NGC40",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC0040",
+      "observable": true
+    },
+    {
+      "display_label": "NGC55",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0055"
+    },
+    {
+      "display_label": "NGC104",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0104"
+    },
+    {
+      "display_label": "NGC129",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0129"
+    },
+    {
+      "display_label": "NGC147",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0147"
+    },
+    {
+      "display_label": "NGC185",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0185"
+    },
+    {
+      "display_label": "NGC188",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0188"
+    },
+    {
+      "display_label": "NGC189",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0189"
+    },
+    {
+      "display_label": "M110",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0205"
+    },
+    {
       "display_label": "M032",
       "easy_125": true,
       "easy_305": true,
@@ -71,6 +210,56 @@
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC0224"
+    },
+    {
+      "display_label": "NGC225",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0225"
+    },
+    {
+      "display_label": "NGC246",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC0246",
+      "observable": true
+    },
+    {
+      "display_label": "NGC247",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0247"
+    },
+    {
+      "display_label": "NGC253",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC0253",
+      "observable": true
+    },
+    {
+      "display_label": "NGC288",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0288"
+    },
+    {
+      "display_label": "NGC300",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0300"
+    },
+    {
+      "display_label": "NGC362",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0362"
+    },
+    {
+      "display_label": "NGC436",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0436"
     },
     {
       "display_label": "NGC457",
@@ -85,10 +274,34 @@
       "object_id": "openngc:NGC0520"
     },
     {
+      "display_label": "NGC559",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0559"
+    },
+    {
       "display_label": "M103",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC0581"
+    },
+    {
+      "display_label": "M033",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0598"
+    },
+    {
+      "display_label": "M074",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0628"
+    },
+    {
+      "display_label": "NGC637",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0637"
     },
     {
       "display_label": "M076",
@@ -97,10 +310,28 @@
       "object_id": "openngc:NGC0650"
     },
     {
+      "display_label": "NGC654",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0654"
+    },
+    {
+      "display_label": "NGC659",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0659"
+    },
+    {
       "display_label": "NGC663",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC0663"
+    },
+    {
+      "display_label": "NGC744",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0744"
     },
     {
       "display_label": "NGC752",
@@ -121,6 +352,30 @@
       "object_id": "openngc:NGC0884"
     },
     {
+      "display_label": "NGC891",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0891"
+    },
+    {
+      "display_label": "NGC956",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC0956"
+    },
+    {
+      "display_label": "NGC957",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC0957"
+    },
+    {
+      "display_label": "NGC1027",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1027"
+    },
+    {
       "display_label": "M034",
       "easy_125": true,
       "easy_305": true,
@@ -131,6 +386,151 @@
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC1068"
+    },
+    {
+      "display_label": "NGC1097",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC1097"
+    },
+    {
+      "display_label": "NGC1245",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC1245"
+    },
+    {
+      "display_label": "NGC1261",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC1261"
+    },
+    {
+      "display_label": "NGC1275",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC1275",
+      "observable": true
+    },
+    {
+      "display_label": "NGC1316",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1316"
+    },
+    {
+      "display_label": "NGC1342",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1342"
+    },
+    {
+      "display_label": "NGC1444",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1444"
+    },
+    {
+      "display_label": "NGC1502",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1502"
+    },
+    {
+      "display_label": "NGC1513",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC1513"
+    },
+    {
+      "display_label": "NGC1528",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1528"
+    },
+    {
+      "display_label": "NGC1545",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1545"
+    },
+    {
+      "display_label": "NGC1582",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1582"
+    },
+    {
+      "display_label": "NGC1647",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1647"
+    },
+    {
+      "display_label": "NGC1662",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1662"
+    },
+    {
+      "display_label": "NGC1664",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1664"
+    },
+    {
+      "display_label": "NGC1746",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1746"
+    },
+    {
+      "display_label": "NGC1778",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1778"
+    },
+    {
+      "display_label": "NGC1807",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1807"
+    },
+    {
+      "display_label": "NGC1817",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1817"
+    },
+    {
+      "display_label": "NGC1851",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1851"
+    },
+    {
+      "display_label": "NGC1857",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1857"
+    },
+    {
+      "display_label": "NGC1893",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1893"
+    },
+    {
+      "display_label": "M079",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1904"
+    },
+    {
+      "display_label": "NGC1907",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC1907"
     },
     {
       "display_label": "M038",
@@ -157,10 +557,34 @@
       "object_id": "openngc:NGC1976"
     },
     {
+      "display_label": "NGC1980",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1980"
+    },
+    {
+      "display_label": "NGC1981",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC1981"
+    },
+    {
       "display_label": "M043",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC1982"
+    },
+    {
+      "display_label": "M078",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2068"
+    },
+    {
+      "display_label": "NGC2070",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2070"
     },
     {
       "display_label": "M037",
@@ -169,10 +593,149 @@
       "object_id": "openngc:NGC2099"
     },
     {
+      "display_label": "NGC2129",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2129"
+    },
+    {
+      "display_label": "NGC2158",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2158"
+    },
+    {
       "display_label": "M035",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC2168"
+    },
+    {
+      "display_label": "NGC2169",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2169"
+    },
+    {
+      "display_label": "NGC2175",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2175"
+    },
+    {
+      "display_label": "NGC2186",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2186"
+    },
+    {
+      "display_label": "NGC2194",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2194"
+    },
+    {
+      "display_label": "NGC2204",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2204"
+    },
+    {
+      "display_label": "NGC2215",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2215"
+    },
+    {
+      "display_label": "NGC2232",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2232"
+    },
+    {
+      "display_label": "NGC2236",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2236"
+    },
+    {
+      "display_label": "NGC2237",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2237"
+    },
+    {
+      "display_label": "NGC2239",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2239"
+    },
+    {
+      "display_label": "NGC2250",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2250"
+    },
+    {
+      "display_label": "NGC2251",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2251"
+    },
+    {
+      "display_label": "NGC2252",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2252"
+    },
+    {
+      "display_label": "NGC2261",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC2261",
+      "observable": true
+    },
+    {
+      "display_label": "NGC2264",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2264"
+    },
+    {
+      "display_label": "NGC2281",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2281"
+    },
+    {
+      "display_label": "NGC2286",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2286"
+    },
+    {
+      "display_label": "M041",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2287"
+    },
+    {
+      "display_label": "NGC2298",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2298"
+    },
+    {
+      "display_label": "NGC2299",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2299"
+    },
+    {
+      "display_label": "NGC2301",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2301"
     },
     {
       "display_label": "M050",
@@ -181,10 +744,100 @@
       "object_id": "openngc:NGC2323"
     },
     {
+      "display_label": "NGC2324",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2324"
+    },
+    {
+      "display_label": "NGC2331",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2331"
+    },
+    {
+      "display_label": "NGC2335",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2335"
+    },
+    {
+      "display_label": "NGC2343",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2343"
+    },
+    {
+      "display_label": "NGC2345",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2345"
+    },
+    {
+      "display_label": "NGC2353",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2353"
+    },
+    {
+      "display_label": "NGC2354",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2354"
+    },
+    {
+      "display_label": "NGC2360",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2360"
+    },
+    {
+      "display_label": "NGC2362",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2362"
+    },
+    {
+      "display_label": "NGC2367",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2367"
+    },
+    {
+      "display_label": "NGC2374",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2374"
+    },
+    {
+      "display_label": "NGC2383",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2383"
+    },
+    {
+      "display_label": "NGC2384",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2384"
+    },
+    {
       "display_label": "NGC2392",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC2392"
+    },
+    {
+      "display_label": "NGC2395",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2395"
+    },
+    {
+      "display_label": "NGC2396",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2396"
     },
     {
       "display_label": "NGC2403",
@@ -193,10 +846,154 @@
       "object_id": "openngc:NGC2403"
     },
     {
+      "display_label": "NGC2409",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2409"
+    },
+    {
+      "display_label": "NGC2414",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2414"
+    },
+    {
+      "display_label": "NGC2419",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2419"
+    },
+    {
+      "display_label": "NGC2420",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2420"
+    },
+    {
+      "display_label": "NGC2421",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2421"
+    },
+    {
+      "display_label": "M047",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2422"
+    },
+    {
+      "display_label": "NGC2423",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2423"
+    },
+    {
+      "display_label": "M046",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2437"
+    },
+    {
+      "display_label": "NGC2439",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2439"
+    },
+    {
+      "display_label": "M093",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2447"
+    },
+    {
+      "display_label": "NGC2453",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2453"
+    },
+    {
+      "display_label": "NGC2477",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2477"
+    },
+    {
+      "display_label": "NGC2482",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2482"
+    },
+    {
+      "display_label": "NGC2483",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2483"
+    },
+    {
+      "display_label": "NGC2489",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2489"
+    },
+    {
+      "display_label": "NGC2506",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2506"
+    },
+    {
+      "display_label": "NGC2516",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2516"
+    },
+    {
+      "display_label": "NGC2520",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2520"
+    },
+    {
+      "display_label": "NGC2533",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2533"
+    },
+    {
+      "display_label": "NGC2539",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2539"
+    },
+    {
+      "display_label": "NGC2546",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2546"
+    },
+    {
       "display_label": "M048",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC2548"
+    },
+    {
+      "display_label": "NGC2567",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2567"
+    },
+    {
+      "display_label": "NGC2571",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC2571"
+    },
+    {
+      "display_label": "NGC2627",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2627"
     },
     {
       "display_label": "M044",
@@ -209,6 +1006,18 @@
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC2682"
+    },
+    {
+      "display_label": "NGC2775",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2775"
+    },
+    {
+      "display_label": "NGC2867",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC2867"
     },
     {
       "display_label": "NGC2903",
@@ -235,10 +1044,84 @@
       "object_id": "openngc:NGC3115"
     },
     {
+      "display_label": "NGC3132",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC3132"
+    },
+    {
+      "display_label": "NGC3195",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC3195",
+      "observable": true
+    },
+    {
+      "display_label": "NGC3201",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC3201"
+    },
+    {
+      "display_label": "NGC3242",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3242"
+    },
+    {
+      "display_label": "M095",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC3351"
+    },
+    {
+      "display_label": "M096",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3368"
+    },
+    {
+      "display_label": "NGC3372",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3372"
+    },
+    {
+      "display_label": "M105",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3379"
+    },
+    {
+      "display_label": "NGC3532",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3532"
+    },
+    {
+      "display_label": "M108",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC3556"
+    },
+    {
+      "display_label": "M097",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC3587"
+    },
+    {
       "display_label": "M065",
       "easy_125": false,
       "easy_305": true,
       "object_id": "openngc:NGC3623"
+    },
+    {
+      "display_label": "NGC3626",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC3626",
+      "observable": true
     },
     {
       "display_label": "M066",
@@ -253,16 +1136,89 @@
       "object_id": "openngc:NGC3628"
     },
     {
+      "display_label": "NGC3766",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC3766"
+    },
+    {
+      "display_label": "M109",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC3992"
+    },
+    {
+      "display_label": "NGC4038",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4038"
+    },
+    {
+      "display_label": "NGC4039",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC4039",
+      "observable": true
+    },
+    {
+      "display_label": "M098",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4192"
+    },
+    {
+      "display_label": "NGC4236",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4236"
+    },
+    {
+      "display_label": "NGC4244",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4244"
+    },
+    {
+      "display_label": "M099",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4254"
+    },
+    {
       "display_label": "M106",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC4258"
     },
     {
+      "display_label": "M061",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4303"
+    },
+    {
+      "display_label": "M100",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4321"
+    },
+    {
+      "display_label": "NGC4372",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4372"
+    },
+    {
       "display_label": "M084",
       "easy_125": false,
       "easy_305": true,
       "object_id": "openngc:NGC4374"
+    },
+    {
+      "display_label": "M085",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4382"
     },
     {
       "display_label": "M086",
@@ -283,6 +1239,18 @@
       "object_id": "openngc:NGC4438"
     },
     {
+      "display_label": "NGC4449",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4449"
+    },
+    {
+      "display_label": "M049",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4472"
+    },
+    {
       "display_label": "M087",
       "easy_125": false,
       "easy_305": true,
@@ -295,10 +1263,52 @@
       "object_id": "openngc:NGC4490"
     },
     {
+      "display_label": "M088",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4501"
+    },
+    {
+      "display_label": "M091",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4548"
+    },
+    {
+      "display_label": "M089",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4552"
+    },
+    {
+      "display_label": "NGC4559",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4559"
+    },
+    {
       "display_label": "NGC4565",
       "easy_125": false,
       "easy_305": true,
       "object_id": "openngc:NGC4565"
+    },
+    {
+      "display_label": "M090",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4569"
+    },
+    {
+      "display_label": "M058",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4579"
+    },
+    {
+      "display_label": "M068",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4590"
     },
     {
       "display_label": "M104",
@@ -307,10 +1317,28 @@
       "object_id": "openngc:NGC4594"
     },
     {
+      "display_label": "NGC4609",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4609"
+    },
+    {
+      "display_label": "M059",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4621"
+    },
+    {
       "display_label": "NGC4631",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC4631"
+    },
+    {
+      "display_label": "M060",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4649"
     },
     {
       "display_label": "NGC4656",
@@ -319,16 +1347,54 @@
       "object_id": "openngc:NGC4656"
     },
     {
+      "display_label": "NGC4697",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4697"
+    },
+    {
       "display_label": "M094",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC4736"
     },
     {
+      "display_label": "NGC4755",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC4755"
+    },
+    {
       "display_label": "M064",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC4826"
+    },
+    {
+      "display_label": "NGC4833",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC4833"
+    },
+    {
+      "display_label": "NGC4884",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC4889",
+      "observable": true
+    },
+    {
+      "display_label": "NGC4945",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC4945",
+      "observable": true
+    },
+    {
+      "display_label": "NGC5005",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC5005"
     },
     {
       "display_label": "M053",
@@ -343,6 +1409,18 @@
       "object_id": "openngc:NGC5055"
     },
     {
+      "display_label": "NGC5128",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5128"
+    },
+    {
+      "display_label": "NGC5139",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5139"
+    },
+    {
       "display_label": "M051",
       "easy_125": true,
       "easy_305": true,
@@ -355,10 +1433,47 @@
       "object_id": "openngc:NGC5195"
     },
     {
+      "display_label": "M083",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5236"
+    },
+    {
+      "display_label": "NGC5248",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC5248"
+    },
+    {
       "display_label": "M003",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC5272"
+    },
+    {
+      "display_label": "NGC5286",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC5286"
+    },
+    {
+      "display_label": "M101",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5457"
+    },
+    {
+      "display_label": "NGC5694",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC5694",
+      "observable": true
+    },
+    {
+      "display_label": "NGC5823",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5823"
     },
     {
       "display_label": "NGC5866",
@@ -367,10 +1482,70 @@
       "object_id": "openngc:NGC5866"
     },
     {
+      "display_label": "NGC5897",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC5897"
+    },
+    {
       "display_label": "M005",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC5904"
+    },
+    {
+      "display_label": "NGC5986",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC5986"
+    },
+    {
+      "display_label": "NGC6025",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6025"
+    },
+    {
+      "display_label": "NGC6087",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6087"
+    },
+    {
+      "display_label": "M080",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6093"
+    },
+    {
+      "display_label": "NGC6101",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6101"
+    },
+    {
+      "display_label": "M004",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6121"
+    },
+    {
+      "display_label": "NGC6124",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6124"
+    },
+    {
+      "display_label": "M107",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6171"
+    },
+    {
+      "display_label": "NGC6193",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6193"
     },
     {
       "display_label": "M013",
@@ -391,10 +1566,64 @@
       "object_id": "openngc:NGC6218"
     },
     {
+      "display_label": "NGC6231",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6231"
+    },
+    {
+      "display_label": "NGC6235",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6235"
+    },
+    {
+      "display_label": "NGC6242",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6242"
+    },
+    {
       "display_label": "M010",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC6254"
+    },
+    {
+      "display_label": "M062",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6266"
+    },
+    {
+      "display_label": "M019",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6273"
+    },
+    {
+      "display_label": "NGC6281",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6281"
+    },
+    {
+      "display_label": "NGC6284",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6284"
+    },
+    {
+      "display_label": "NGC6302",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6302"
+    },
+    {
+      "display_label": "M009",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6333"
     },
     {
       "display_label": "M092",
@@ -403,10 +1632,190 @@
       "object_id": "openngc:NGC6341"
     },
     {
+      "display_label": "NGC6352",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6352"
+    },
+    {
+      "display_label": "NGC6356",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6356"
+    },
+    {
+      "display_label": "NGC6374",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6374"
+    },
+    {
+      "display_label": "NGC6396",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6396"
+    },
+    {
+      "display_label": "NGC6397",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6397"
+    },
+    {
+      "display_label": "NGC6400",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6400"
+    },
+    {
+      "display_label": "M014",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6402"
+    },
+    {
+      "display_label": "M006",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6405"
+    },
+    {
+      "display_label": "NGC6425",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6425"
+    },
+    {
+      "display_label": "NGC6441",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6441"
+    },
+    {
+      "display_label": "NGC6451",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6451"
+    },
+    {
+      "display_label": "NGC6469",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6469"
+    },
+    {
+      "display_label": "M007",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6475"
+    },
+    {
+      "display_label": "M023",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6494"
+    },
+    {
+      "display_label": "M020",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6514"
+    },
+    {
+      "display_label": "NGC6520",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6520"
+    },
+    {
+      "display_label": "M008",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6523"
+    },
+    {
+      "display_label": "NGC6530",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6530"
+    },
+    {
+      "display_label": "M021",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6531"
+    },
+    {
+      "display_label": "NGC6541",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6541"
+    },
+    {
       "display_label": "NGC6543",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC6543"
+    },
+    {
+      "display_label": "NGC6546",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6546"
+    },
+    {
+      "display_label": "NGC6568",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6568"
+    },
+    {
+      "display_label": "NGC6572",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6572"
+    },
+    {
+      "display_label": "NGC6604",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6604"
+    },
+    {
+      "display_label": "NGC6605",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6605"
+    },
+    {
+      "display_label": "M016",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6611"
+    },
+    {
+      "display_label": "M018",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6613"
+    },
+    {
+      "display_label": "M017",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6618"
+    },
+    {
+      "display_label": "NGC6625",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6625"
+    },
+    {
+      "display_label": "M028",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6626"
     },
     {
       "display_label": "NGC6633",
@@ -415,10 +1824,82 @@
       "object_id": "openngc:NGC6633"
     },
     {
+      "display_label": "M069",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6637"
+    },
+    {
+      "display_label": "NGC6645",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6645"
+    },
+    {
+      "display_label": "NGC6647",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6647"
+    },
+    {
+      "display_label": "NGC6649",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6649"
+    },
+    {
+      "display_label": "M022",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6656"
+    },
+    {
+      "display_label": "NGC6664",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6664"
+    },
+    {
+      "display_label": "M070",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6681"
+    },
+    {
+      "display_label": "M026",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6694"
+    },
+    {
       "display_label": "M011",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC6705"
+    },
+    {
+      "display_label": "NGC6709",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6709"
+    },
+    {
+      "display_label": "NGC6712",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6712"
+    },
+    {
+      "display_label": "M054",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6715"
+    },
+    {
+      "display_label": "NGC6716",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6716"
     },
     {
       "display_label": "M057",
@@ -427,10 +1908,88 @@
       "object_id": "openngc:NGC6720"
     },
     {
+      "display_label": "NGC6729",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6729"
+    },
+    {
+      "display_label": "NGC6744",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6744"
+    },
+    {
+      "display_label": "NGC6752",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6752"
+    },
+    {
+      "display_label": "NGC6755",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6755"
+    },
+    {
+      "display_label": "M056",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6779"
+    },
+    {
+      "display_label": "NGC6802",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6802"
+    },
+    {
+      "display_label": "M055",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6809"
+    },
+    {
+      "display_label": "NGC6811",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6811"
+    },
+    {
+      "display_label": "NGC6819",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6819"
+    },
+    {
+      "display_label": "NGC6822",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6822"
+    },
+    {
+      "display_label": "NGC6823",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6823"
+    },
+    {
       "display_label": "NGC6826",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC6826"
+    },
+    {
+      "display_label": "NGC6830",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6830"
+    },
+    {
+      "display_label": "NGC6834",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6834"
     },
     {
       "display_label": "M071",
@@ -439,10 +1998,101 @@
       "object_id": "openngc:NGC6838"
     },
     {
+      "display_label": "M027",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6853"
+    },
+    {
+      "display_label": "M075",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6864"
+    },
+    {
+      "display_label": "NGC6866",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6866"
+    },
+    {
+      "display_label": "NGC6871",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6871"
+    },
+    {
+      "display_label": "NGC6882",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC6882",
+      "observable": true
+    },
+    {
+      "display_label": "NGC6883",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6883"
+    },
+    {
+      "display_label": "NGC6888",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6888"
+    },
+    {
+      "display_label": "NGC6910",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6910"
+    },
+    {
       "display_label": "M029",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC6913"
+    },
+    {
+      "display_label": "NGC6934",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6934"
+    },
+    {
+      "display_label": "NGC6939",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6939"
+    },
+    {
+      "display_label": "NGC6940",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6940"
+    },
+    {
+      "display_label": "NGC6946",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC6946"
+    },
+    {
+      "display_label": "NGC6960",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6960"
+    },
+    {
+      "display_label": "M072",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6981"
+    },
+    {
+      "display_label": "NGC6992",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC6992"
     },
     {
       "display_label": "M073",
@@ -451,16 +2101,70 @@
       "object_id": "openngc:NGC6994"
     },
     {
+      "display_label": "NGC7000",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7000"
+    },
+    {
+      "display_label": "NGC7006",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC7006"
+    },
+    {
       "display_label": "NGC7009",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC7009"
     },
     {
+      "display_label": "NGC7023",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7023"
+    },
+    {
+      "display_label": "NGC7027",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7027"
+    },
+    {
+      "display_label": "NGC7039",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7039"
+    },
+    {
+      "display_label": "NGC7062",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC7062"
+    },
+    {
+      "display_label": "NGC7063",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7063"
+    },
+    {
       "display_label": "M015",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC7078"
+    },
+    {
+      "display_label": "NGC7082",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7082"
+    },
+    {
+      "display_label": "NGC7086",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC7086"
     },
     {
       "display_label": "M002",
@@ -475,10 +2179,78 @@
       "object_id": "openngc:NGC7092"
     },
     {
+      "display_label": "M030",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7099"
+    },
+    {
+      "display_label": "NGC7160",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7160"
+    },
+    {
+      "display_label": "NGC7209",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7209"
+    },
+    {
+      "display_label": "NGC7234",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7234"
+    },
+    {
+      "display_label": "NGC7243",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7243"
+    },
+    {
+      "display_label": "NGC7261",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC7261"
+    },
+    {
+      "display_label": "NGC7293",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7293"
+    },
+    {
       "display_label": "NGC7331",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC7331"
+    },
+    {
+      "display_label": "NGC7380",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7380"
+    },
+    {
+      "display_label": "NGC7479",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC7479",
+      "observable": true
+    },
+    {
+      "display_label": "NGC7510",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7510"
+    },
+    {
+      "display_label": "NGC7635",
+      "easy_125": false,
+      "easy_305": false,
+      "object_id": "openngc:NGC7635",
+      "observable": true
     },
     {
       "display_label": "M052",
@@ -493,10 +2265,28 @@
       "object_id": "openngc:NGC7662"
     },
     {
+      "display_label": "NGC7686",
+      "easy_125": true,
+      "easy_305": true,
+      "object_id": "openngc:NGC7686"
+    },
+    {
       "display_label": "NGC7789",
       "easy_125": true,
       "easy_305": true,
       "object_id": "openngc:NGC7789"
+    },
+    {
+      "display_label": "NGC7790",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC7790"
+    },
+    {
+      "display_label": "NGC7814",
+      "easy_125": false,
+      "easy_305": true,
+      "object_id": "openngc:NGC7814"
     }
   ],
   "schema_version": 1

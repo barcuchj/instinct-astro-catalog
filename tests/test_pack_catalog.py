@@ -299,7 +299,9 @@ class CatalogPackerTests(unittest.TestCase):
         self.assertEqual(payload["i"], 1)
         tuples = {row[0]: row for row in payload["o"]}
         m101 = tuples["M 101"]
-        self.assertEqual(m101[3], 1)  # easy_125 only
+        self.assertEqual(m101[3] & 3, 1)  # easy_125 only
+        self.assertEqual(m101[3] & 4, 4)  # Messier bit
+        self.assertEqual(m101[3] & 16, 16)  # faint/diffuse galaxy bit
         self.assertEqual(m101[4], "Galaxie · Spirální")
         self.assertEqual(m101[5], 25)  # major >= 20' -> 25mm for 125mm
         self.assertEqual(m101[6], 30)  # major >= 20' -> 30mm for 305mm
@@ -307,9 +309,11 @@ class CatalogPackerTests(unittest.TestCase):
         self.assertEqual(m101[10], "Velká medvědice")
         self.assertEqual(m101[11], "Bez > CLS")
         self.assertEqual(m101[12], "UMa")
+        self.assertIsInstance(m101[13], int)
 
         m40 = tuples["M 40"]
-        self.assertEqual(m40[3], 2)  # easy_305 only
+        self.assertEqual(m40[3] & 3, 2)  # easy_305 only
+        self.assertEqual(m40[3] & 4, 4)  # Messier bit
         self.assertEqual(m40[11], "Bez")
 
         with tempfile.TemporaryDirectory() as temporary_directory:

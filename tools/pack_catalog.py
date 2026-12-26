@@ -14,9 +14,11 @@ from pathlib import Path
 from typing import Any
 
 if __package__:
+    from .caldwell import caldwell_number
     from .constellations import constellation_name_cs
     from .object_types import classify_openngc_type
 else:
+    from caldwell import caldwell_number
     from constellations import constellation_name_cs
     from object_types import classify_openngc_type
 
@@ -409,7 +411,7 @@ def _curated_objects(
                 "easy_125",
                 "easy_305",
             },
-            {"ocular_size_arcmin"},
+            {"ocular_size_arcmin", "observable"},
             context,
         )
         object_id = _nonempty_string(entry["object_id"], f"{context}.object_id")
@@ -482,7 +484,12 @@ def _curated_objects(
                     f"{context}.ocular_size_arcmin: provide at least one known axis"
                 )
 
-        if not (easy_125 or easy_305):
+        observable = entry.get("observable", False)
+        if type(observable) is not bool:
+            raise PackValidationError(
+                f"{context}.observable: expected true or false"
+            )
+        if not (easy_125 or easy_305 or observable):
             continue
         coordinates = source_record["coordinates_j2000_deg"]
         if coordinates["ra"] is None or coordinates["dec"] is None:
@@ -511,6 +518,7 @@ def _curated_objects(
                     "dec": coordinates["dec"],
                 },
                 "angular_size_arcmin": ocular_size,
+                "magnitude": source_record.get("magnitude"),
                 "easy_125": easy_125,
                 "easy_305": easy_305,
                 **(
@@ -598,11 +606,29 @@ def _filter_recommendation(record: dict[str, Any]) -> str:
 
 
 def _watch_tuple(record: dict[str, Any]) -> list[Any]:
-    flags = (1 if record["easy_125"] else 0) | (2 if record["easy_305"] else 0)
     type_cs = record["type_cs"]
     subtype_cs = record.get("subtype_cs")
+    is_messier = any(re.fullmatch(r"M\s*\d{1,3}", cid) for cid in record["catalog_ids"])
+    c_num = caldwell_number(record["id"])
+    is_caldwell = c_num is not None
+    is_faint_diffuse = (
+        type_cs in {"Galaxie", "Skupina galaxií", "Pozůstatek supernovy"}
+        or (type_cs == "Mlhovina" and subtype_cs != "Planetární")
+    )
+    flags = (
+        (1 if record["easy_125"] else 0)
+        | (2 if record["easy_305"] else 0)
+        | (4 if is_messier else 0)
+        | (8 if is_caldwell else 0)
+        | (16 if is_faint_diffuse else 0)
+    )
     type_label = f"{type_cs} · {subtype_cs}" if subtype_cs else type_cs
-    aliases = " · ".join(record["catalog_ids"][:4])
+    alias_list = list(record["catalog_ids"][:4])
+    if is_caldwell:
+        c_tag = f"C {c_num}"
+        if c_tag not in alias_list:
+            alias_list = (alias_list[:3] + [c_tag])
+    aliases = " · ".join(alias_list)
     if len(aliases) > 64:
         aliases = aliases[:63] + "…"
     size_str = _format_angular_size(record["angular_size_arcmin"])
@@ -611,6 +637,11 @@ def _watch_tuple(record: dict[str, Any]) -> list[Any]:
     if len(note_str) > 120:
         note_str = note_str[:119] + "…"
     coords = record["coordinates_j2000_deg"]
+    mag_obj = record.get("magnitude") or {}
+    mag_val = mag_obj.get("v")
+    if mag_val is None:
+        mag_val = mag_obj.get("b")
+    mag10 = int(round(float(mag_val) * 10.0)) if mag_val is not None else 999
     return [
         record["display_label"],
         round(float(coords["ra"]), 2),
@@ -625,6 +656,7 @@ def _watch_tuple(record: dict[str, Any]) -> list[Any]:
         record.get("constellation_cs") or "",
         _filter_recommendation(record),
         record.get("constellation_code") or "",
+        mag10,
     ]
 
 
