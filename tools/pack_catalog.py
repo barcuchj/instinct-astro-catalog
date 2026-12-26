@@ -491,8 +491,10 @@ def _curated_objects(
             )
 
         catalog_ids = sorted(_display_catalog_label(label) for label in supported_labels)
+        raw_const_code = (source_record.get("constellation_code") or "").strip()
+        map_const_code = "Ser" if raw_const_code in ("Se1", "Se2") else raw_const_code
         try:
-            constellation_cs = constellation_name_cs(source_record.get("constellation_code"))
+            constellation_cs = constellation_name_cs(raw_const_code)
         except ValueError as exc:
             raise PackValidationError(f"{context}: {exc}") from exc
         curated.append(
@@ -502,6 +504,7 @@ def _curated_objects(
                 "catalog_ids": catalog_ids,
                 "type_cs": type_cs,
                 "subtype_cs": subtype_cs,
+                "constellation_code": map_const_code or None,
                 "constellation_cs": constellation_cs or None,
                 "coordinates_j2000_deg": {
                     "ra": coordinates["ra"],
@@ -621,6 +624,7 @@ def _watch_tuple(record: dict[str, Any]) -> list[Any]:
         note_str,
         record.get("constellation_cs") or "",
         _filter_recommendation(record),
+        record.get("constellation_code") or "",
     ]
 
 

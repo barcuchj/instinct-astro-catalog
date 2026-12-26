@@ -306,6 +306,7 @@ class CatalogPackerTests(unittest.TestCase):
         self.assertEqual(m101[8], "22′ × 20′")
         self.assertEqual(m101[10], "Velká medvědice")
         self.assertEqual(m101[11], "Bez > CLS")
+        self.assertEqual(m101[12], "UMa")
 
         m40 = tuples["M 40"]
         self.assertEqual(m40[3], 2)  # easy_305 only
