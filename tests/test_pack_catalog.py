@@ -290,6 +290,7 @@ class CatalogPackerTests(unittest.TestCase):
         self.assertEqual(watch["manifest"]["s"], 2)
         self.assertEqual(watch["manifest"]["v"], "synthetic-1.0")
         self.assertEqual(watch["manifest"]["n"], 2)
+        self.assertEqual(watch["manifest"]["c"], len(watch["chunks"]))
         self.assertGreaterEqual(len(watch["chunks"]), 1)
         for chunk in watch["chunks"]:
             self.assertLessEqual(chunk["byte_length"], pack_catalog.WATCH_MAX_CHUNK_BYTES)
@@ -305,7 +306,7 @@ class CatalogPackerTests(unittest.TestCase):
         self.assertEqual(m101[4], "Galaxie · Spirální")
         self.assertEqual(m101[5], 25)  # major >= 20' -> 25mm for 125mm
         self.assertEqual(m101[6], 30)  # major >= 20' -> 30mm for 305mm
-        self.assertEqual(m101[8], "22′ × 20′")
+        self.assertEqual(m101[8], "22' × 20'")
         self.assertEqual(m101[10], "Velká medvědice")
         self.assertEqual(m101[11], "Bez > CLS")
         self.assertEqual(m101[12], "UMa")

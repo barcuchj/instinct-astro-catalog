@@ -26,7 +26,7 @@ else:
 PACK_SCHEMA_VERSION = 1
 WATCH_SCHEMA_VERSION = 2
 MAX_CHUNK_BYTES = 8192
-WATCH_MAX_CHUNK_BYTES = 1600
+WATCH_MAX_CHUNK_BYTES = 1000
 DATA_VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,47}\Z")
 MESSIER_LABELS = tuple(f"M{number:03d}" for number in range(1, 111))
 MESSIER_RE = re.compile(r"M0*(\d{1,3})\Z")
@@ -557,8 +557,8 @@ def _watch_chunk_name(data_version: str, chunk_index: int) -> str:
 def _format_arcmin(value: int | float) -> str:
     rounded = round(float(value), 1)
     if rounded == int(rounded):
-        return f"{int(rounded)}′"
-    return f"{rounded:.1f}′"
+        return f"{int(rounded)}'"
+    return f"{rounded:.1f}'"
 
 
 def _format_angular_size(size: dict[str, Any]) -> str:
@@ -727,7 +727,7 @@ def _build_watch_pack(
         "s": WATCH_SCHEMA_VERSION,
         "v": data_version,
         "n": len(watch_records),
-        "c": [chunk["name"] for chunk in watch_chunks],
+        "c": len(watch_chunks),
     }
     return {
         "manifest_name": f"watch-manifest-{data_version}.json",
