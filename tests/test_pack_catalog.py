@@ -269,6 +269,52 @@ class CatalogPackerTests(unittest.TestCase):
         with self.assertRaisesRegex(pack_catalog.PackValidationError, "no objects marked easy"):
             pack_catalog.build_pack(catalog, curation_document([entry]))
 
+    def test_watch_compact_pack_generates_small_flat_chunks_and_index(self) -> None:
+        catalog = synthetic_catalog()
+        selected = [
+            curation_entry(
+                catalog,
+                "M101",
+                easy_125=True,
+                easy_305=False,
+                ocular_size_arcmin={"major": 22.0, "minor": 20.0},
+            ),
+            curation_entry(catalog, "M040", easy_125=False, easy_305=True),
+        ]
+        pack = pack_catalog.build_pack(catalog, curation_document(selected))
+        watch = pack["watch"]
+        self.assertEqual(watch["manifest"]["s"], 2)
+        self.assertEqual(watch["manifest"]["v"], "synthetic-1.0")
+        self.assertEqual(watch["manifest"]["n"], 2)
+        self.assertGreaterEqual(len(watch["chunks"]), 1)
+        for chunk in watch["chunks"]:
+            self.assertLessEqual(chunk["byte_length"], pack_catalog.WATCH_MAX_CHUNK_BYTES)
+
+        payload = json.loads(watch["chunks"][0]["content"].decode("utf-8"))
+        self.assertEqual(payload["s"], 2)
+        self.assertEqual(payload["i"], 1)
+        tuples = {row[0]: row for row in payload["o"]}
+        m101 = tuples["M 101"]
+        self.assertEqual(m101[3], 1)  # easy_125 only
+        self.assertEqual(m101[4], "Galaxie · Spirální")
+        self.assertEqual(m101[5], 25)  # major >= 20' -> 25mm for 125mm
+        self.assertEqual(m101[6], 30)  # major >= 20' -> 30mm for 305mm
+        self.assertEqual(m101[8], "22′ × 20′")
+
+        m40 = tuples["M 40"]
+        self.assertEqual(m40[3], 2)  # easy_305 only
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            data_dir = Path(temporary_directory) / "data"
+            release_dir = data_dir / "release" / "synthetic-1.0"
+            index_path = data_dir / "latest.json"
+            pack_catalog.write_pack(pack, release_dir)
+            pack_catalog.write_latest_index(pack, release_dir, index_path)
+            watch_index = json.loads((data_dir / "watch-latest.json").read_text(encoding="utf-8"))
+            self.assertEqual(watch_index["schema_version"], 2)
+            self.assertEqual(watch_index["data_version"], "synthetic-1.0")
+            self.assertTrue((data_dir / watch_index["manifest"]).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
