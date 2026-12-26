@@ -20,7 +20,9 @@ else:
 
 
 PACK_SCHEMA_VERSION = 1
+WATCH_SCHEMA_VERSION = 2
 MAX_CHUNK_BYTES = 8192
+WATCH_MAX_CHUNK_BYTES = 1600
 DATA_VERSION_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,47}\Z")
 MESSIER_LABELS = tuple(f"M{number:03d}" for number in range(1, 111))
 MESSIER_RE = re.compile(r"M0*(\d{1,3})\Z")
@@ -530,11 +532,154 @@ def _chunk_name(data_version: str, chunk_index: int) -> str:
     return f"catalog-{data_version}-{chunk_index:03d}.json"
 
 
+def _watch_chunk_name(data_version: str, chunk_index: int) -> str:
+    return f"watch-{data_version}-{chunk_index:03d}.json"
+
+
+def _format_arcmin(value: int | float) -> str:
+    rounded = round(float(value), 1)
+    if rounded == int(rounded):
+        return f"{int(rounded)}′"
+    return f"{rounded:.1f}′"
+
+
+def _format_angular_size(size: dict[str, Any]) -> str:
+    major = size.get("major")
+    minor = size.get("minor")
+    if major is None and minor is None:
+        return ""
+    if major is not None and minor is not None:
+        return f"{_format_arcmin(major)} × {_format_arcmin(minor)}"
+    if major is not None:
+        return _format_arcmin(major)
+    return _format_arcmin(minor)
+
+
+def _eyepiece_focal_mm(record: dict[str, Any], instrument_index: int) -> int:
+    type_cs = record.get("type_cs")
+    subtype_cs = record.get("subtype_cs")
+    if (type_cs == "Mlhovina" and subtype_cs == "Planetární") or (
+        type_cs == "Hvězdokupa" and subtype_cs == "Kulová"
+    ):
+        return 8 if instrument_index == 0 else 10
+    size = record.get("angular_size_arcmin") or {}
+    major = size.get("major")
+    if major is not None and major >= 20.0:
+        return 25 if instrument_index == 0 else 30
+    return 12 if instrument_index == 0 else 15
+
+
+def _watch_tuple(record: dict[str, Any]) -> list[Any]:
+    flags = (1 if record["easy_125"] else 0) | (2 if record["easy_305"] else 0)
+    type_cs = record["type_cs"]
+    subtype_cs = record.get("subtype_cs")
+    type_label = f"{type_cs} · {subtype_cs}" if subtype_cs else type_cs
+    aliases = " · ".join(record["catalog_ids"][:4])
+    if len(aliases) > 64:
+        aliases = aliases[:63] + "…"
+    size_str = _format_angular_size(record["angular_size_arcmin"])
+    uncertain = record.get("uncertain_aliases") or []
+    note_str = uncertain[0]["note_cs"] if uncertain else ""
+    if len(note_str) > 120:
+        note_str = note_str[:119] + "…"
+    coords = record["coordinates_j2000_deg"]
+    return [
+        record["display_label"],
+        round(float(coords["ra"]), 2),
+        round(float(coords["dec"]), 2),
+        flags,
+        type_label,
+        _eyepiece_focal_mm(record, 0),
+        _eyepiece_focal_mm(record, 1),
+        aliases,
+        size_str,
+        note_str,
+    ]
+
+
+def _watch_chunk_bytes(
+    data_version: str, chunk_index: int, tuples: list[list[Any]]
+) -> bytes:
+    return _encode_json(
+        {
+            "s": WATCH_SCHEMA_VERSION,
+            "v": data_version,
+            "i": chunk_index,
+            "o": tuples,
+        }
+    )
+
+
+def _build_watch_pack(
+    data_version: str,
+    curated: list[dict[str, Any]],
+    *,
+    max_chunk_bytes: int = WATCH_MAX_CHUNK_BYTES,
+) -> dict[str, Any]:
+    if type(max_chunk_bytes) is not int or max_chunk_bytes <= 0:
+        raise PackValidationError("watch_max_chunk_bytes must be a positive integer")
+
+    watch_records = [_watch_tuple(record) for record in curated]
+    chunk_tuples: list[list[list[Any]]] = []
+    current: list[list[Any]] = []
+    for entry in watch_records:
+        candidate = current + [entry]
+        candidate_index = len(chunk_tuples) + 1
+        candidate_bytes = _watch_chunk_bytes(data_version, candidate_index, candidate)
+        if len(candidate_bytes) <= max_chunk_bytes:
+            current = candidate
+            continue
+
+        if not current:
+            raise PackValidationError(
+                f"{entry[0]}: one watch tuple needs {len(candidate_bytes)} bytes, "
+                f"over the {max_chunk_bytes}-byte watch chunk limit"
+            )
+        chunk_tuples.append(current)
+        current = [entry]
+        single_index = len(chunk_tuples) + 1
+        single_bytes = _watch_chunk_bytes(data_version, single_index, current)
+        if len(single_bytes) > max_chunk_bytes:
+            raise PackValidationError(
+                f"{entry[0]}: one watch tuple needs {len(single_bytes)} bytes, "
+                f"over the {max_chunk_bytes}-byte watch chunk limit"
+            )
+
+    if current:
+        chunk_tuples.append(current)
+
+    watch_chunks: list[dict[str, Any]] = []
+    for index, tuples in enumerate(chunk_tuples, start=1):
+        content = _watch_chunk_bytes(data_version, index, tuples)
+        watch_chunks.append(
+            {
+                "name": _watch_chunk_name(data_version, index),
+                "content": content,
+                "byte_length": len(content),
+                "object_count": len(tuples),
+            }
+        )
+
+    watch_manifest = {
+        "s": WATCH_SCHEMA_VERSION,
+        "v": data_version,
+        "n": len(watch_records),
+        "c": [chunk["name"] for chunk in watch_chunks],
+    }
+    return {
+        "manifest_name": f"watch-manifest-{data_version}.json",
+        "manifest": watch_manifest,
+        "manifest_bytes": _encode_json(watch_manifest),
+        "chunks": watch_chunks,
+    }
+
+
 def build_pack(
     normalized_catalog: Any,
     curation: Any,
     *,
     max_chunk_bytes: int = MAX_CHUNK_BYTES,
+    watch_max_chunk_bytes: int = WATCH_MAX_CHUNK_BYTES,
 ) -> dict[str, Any]:
     """Build chunks and manifest entirely in memory, enforcing full chunk size."""
 
@@ -614,27 +759,37 @@ def build_pack(
         ],
     }
     manifest_bytes = _encode_json(manifest)
+    watch_pack = _build_watch_pack(
+        data_version, curated, max_chunk_bytes=watch_max_chunk_bytes
+    )
     return {
         "manifest_name": f"manifest-{data_version}.json",
         "manifest": manifest,
         "manifest_bytes": manifest_bytes,
         "chunks": chunk_artifacts,
+        "watch": watch_pack,
     }
 
 
 def write_pack(pack: dict[str, Any], output_dir: Path) -> None:
-    """Write all built artifacts, placing the manifest last."""
+    """Write all built artifacts, placing manifests last."""
 
     output_dir.mkdir(parents=True, exist_ok=True)
     for chunk in pack["chunks"]:
         (output_dir / chunk["name"]).write_bytes(chunk["content"])
     (output_dir / pack["manifest_name"]).write_bytes(pack["manifest_bytes"])
 
+    watch = pack.get("watch")
+    if watch is not None:
+        for chunk in watch["chunks"]:
+            (output_dir / chunk["name"]).write_bytes(chunk["content"])
+        (output_dir / watch["manifest_name"]).write_bytes(watch["manifest_bytes"])
+
 
 def write_latest_index(
     pack: dict[str, Any], output_dir: Path, index_path: Path
 ) -> None:
-    """Write a stable pointer to the versioned manifest after the release pack."""
+    """Write stable pointers to the versioned v1 and watch v2 manifests."""
 
     try:
         manifest_path = (output_dir / pack["manifest_name"]).resolve()
@@ -651,6 +806,20 @@ def write_latest_index(
     }
     index_path.parent.mkdir(parents=True, exist_ok=True)
     index_path.write_bytes(_encode_json(index))
+
+    watch = pack.get("watch")
+    if watch is not None:
+        watch_manifest_path = (output_dir / watch["manifest_name"]).resolve()
+        watch_relative = watch_manifest_path.relative_to(
+            index_path.parent.resolve()
+        ).as_posix()
+        watch_index = {
+            "schema_version": WATCH_SCHEMA_VERSION,
+            "data_version": watch["manifest"]["v"],
+            "manifest": watch_relative,
+        }
+        watch_index_path = index_path.parent / "watch-latest.json"
+        watch_index_path.write_bytes(_encode_json(watch_index))
 
 
 def main(argv: list[str] | None = None) -> int:
